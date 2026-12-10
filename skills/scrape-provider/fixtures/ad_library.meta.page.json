@@ -1,0 +1,40 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "pageName": "Fixture Brew Co",
+      "adArchiveID": "FX1001",
+      "startDate": "2026-08-30",
+      "snapshot": {
+        "body": {
+          "text": "Your 3pm slump, solved in 12 hours of steeping."
+        },
+        "title": "Cold brew, delivered",
+        "ctaText": "Shop now",
+        "displayFormat": "VIDEO",
+        "linkUrl": "https://fixturebrew.example/shop"
+      },
+      "publisherPlatform": [
+        "FACEBOOK",
+        "INSTAGRAM"
+      ]
+    },
+    {
+      "pageName": "Fixture Brew Co",
+      "adArchiveID": "FX1002",
+      "startDate": "2026-09-10",
+      "snapshot": {
+        "body": {
+          "text": "First box 30% off. No subscription trap."
+        },
+        "title": "Try the starter pack",
+        "ctaText": "Order now",
+        "displayFormat": "IMAGE",
+        "linkUrl": "https://fixturebrew.example/starter"
+      },
+      "publisherPlatform": [
+        "INSTAGRAM"
+      ]
+    }
+  ]
+}

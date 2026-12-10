@@ -1,0 +1,55 @@
+{
+ "_about": "Where every file of a client workspace lives. Hand-maintained. The skills, the conductor's map and migrate_layout.py all follow this. To move a file type, change it here, then run scripts/rewrite_paths.py on the skills.",
+ "folders": {
+  "00-client-files": "What the client gave you: logo, photos, videos, PDFs, review exports. Skills read from here, never write.",
+  "01-brand": "Brand Foundation: intake, channel audit, brand DNA, ICP, visual identity, guidelines, messaging, style-references/.",
+  "02-content-plan": "Content strategy and the monthly content calendar.",
+  "03-creatives": "One folder per format (poster, carousel, reel, story). Each post's prompt and finished file sit together. Reels (changed 2026-11-20): one folder per reel, reel/{post_id}/, holding every file of that reel: reel_{post_id}_{date}*.md/.json/.mp4, voiceover/, sfx/, and versions (v3, v4).",
+  "04-delivery": "Client delivery document, review exports, publish log.",
+  "_system": "Configs, scrape data, render work files, logs, approval state. Nothing the client sees."
+ },
+ "files": {
+  "brand-dna": "01-brand",
+  "icp": "01-brand",
+  "visual-identity": "01-brand",
+  "brand-guidelines": "01-brand",
+  "brand-messaging": "01-brand",
+  "brand-strategy": "01-brand",
+  "onboarding-intake": "01-brand",
+  "channel-audit": "01-brand",
+  "goal-plan": "01-brand",
+  "facts-confirmed": "01-brand",
+  "content-strategy": "02-content-plan",
+  "content-calendar": "02-content-plan",
+  "content-archive": "02-content-plan",
+  "client-delivery": "04-delivery",
+  "ig-fb-publish-log": "04-delivery",
+  "brand-launch": "04-delivery",
+  "edit-asset-profile": "_system",
+  "sfx-library": "_system",
+  "approval-queue": "_system",
+  "harness-standing-approvals": "_system",
+  "brand-edit-log": "_system/logs",
+  "sound-effect-log": "_system/logs",
+  "routine-log": "_system/logs",
+  "edit-feedback-log": "_system/logs",
+  "insights-log": "_system/logs"
+ },
+ "workspace_files": {
+  "scrape-provider.json": "_system",
+  "render-provider.json": "_system",
+  "routine.json": "_system",
+  "providers.json": "_system"
+ },
+ "folders_moved": {
+  "style-references": "01-brand/style-references",
+  "scrape": "_system/scrape",
+  "outputs/render": "_system/render",
+  "outputs/REVIEW": "04-delivery/REVIEW",
+  "outputs/edit": "_system/edit",
+  "outputs/produce": "_system/produce",
+  "logo": "00-client-files/logo"
+ },
+ "creative_kinds": ["poster", "carousel", "reel", "story"],
+ "not_moved": "Other lanes keep their own folders for now: {slug}_meta_ads/, {slug}_google_ads/, {slug}_linkedin_ads/ and the loose {slug}-meta-*.md, email-marketing, voice-qualification-script, ads-portfolio-audit files."
+}

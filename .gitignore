@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*-venv/
+node_modules/
+.env
+.env.*
+*.bak
+HERMES-REPORT.md
+.vscode/

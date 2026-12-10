@@ -1,0 +1,15 @@
+{
+ "name": "UNSET - run brand_to_remotion.py",
+ "accentName": "unset",
+ "accent": "#FF00FF",
+ "secondary": "#FFFFFF",
+ "glow": true,
+ "cardFill": "#0B0B0C",
+ "fonts": {
+  "impact": "Anton",
+  "script": "Inter",
+  "sans": "Inter",
+  "serif": "Inter"
+ },
+ "localFonts": []
+}

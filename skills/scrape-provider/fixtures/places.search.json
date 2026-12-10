@@ -1,0 +1,13 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "title": "Fixture Cafe Indiranagar",
+      "website": "https://fixturecafe.example",
+      "phone": "+918000000001",
+      "address": "FIXTURE address, Bengaluru",
+      "totalScore": 4.4,
+      "url": "https://maps.example/fixturecafe"
+    }
+  ]
+}

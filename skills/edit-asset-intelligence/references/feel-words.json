@@ -1,0 +1,40 @@
+{
+ "_note": "Shared feel words (6 pairs). Each asset gets at most one word per pair; both poles of a pair cancel to nothing. Maps the labels already written by the analyse_* scripts. Edit here, then re-run scripts/feel_tags.py. Draft approved 2026-11-04; see docs/eligoo-feel-words-draft.md.",
+ "score_rules": {
+  "_note": "Words earned from asset_scores (score_clips.py). [trait, cut-off, 1 = at or above, -1 = at or below]. When a trait in overrides_labels earns a word, it removes that word's opposite from the label guess; a middle score changes nothing. Cut-offs = top or bottom 10% of 88 clips, 2026-11-04.",
+  "video": {"calm": ["Calm", 85, 1], "energetic": ["Calm", 20, -1], "retro": ["Vintage", 51, 1], "modern": ["Futuristic", 69, 1]},
+  "overrides_labels": ["Calm"]
+ },
+ "pairs": {
+  "energy": ["calm", "energetic"],
+  "register": ["casual", "premium"],
+  "tone": ["playful", "formal"],
+  "era": ["retro", "modern"],
+  "temperature": ["cool", "warm"],
+  "weight": ["soft", "bold"]
+ },
+ "audio_mood": {
+  "premium": ["premium"], "playful": ["playful"], "cinematic": ["bold"], "dark": ["cool"], "clean": ["modern"],
+  "aggressive": ["energetic", "bold"], "gritty": ["retro", "bold"], "bright": ["warm"], "soft": ["soft"], "warm": ["warm"]
+ },
+ "video_mood": {"warm": ["warm"], "cool": ["cool"], "neutral": []},
+ "video_intensity": {"soft": ["soft"], "strong": ["bold"], "medium": []},
+ "video_style": {"burn": ["retro"], "leak": ["retro"], "dust_grain": ["retro"], "flash": ["energetic"], "glitch": ["modern", "energetic"], "ambient_light": []},
+ "lut_look": {
+  "cool_clean": ["cool", "modern"], "warm_cinematic": ["warm"], "teal_orange": ["bold"], "punchy": ["bold", "energetic"], "muted_film": ["soft", "retro"]
+ },
+ "font_tags": {
+  "warm": ["warm"], "cold": ["cool"], "bold": ["bold"], "dominant": ["bold"], "loud": ["bold"], "strong": ["bold"], "commanding": ["bold"],
+  "delicate": ["soft"], "airy": ["soft"], "romantic": ["soft"], "playful": ["playful"], "fun": ["playful"], "quirky": ["playful"], "friendly": ["playful"],
+  "authoritative": ["formal"], "professional": ["formal"], "casual": ["casual"], "approachable": ["casual"], "relaxed": ["casual"],
+  "elegant": ["premium"], "refined": ["premium"], "aspirational": ["premium"], "energetic": ["energetic"], "aggressive": ["energetic"], "dramatic": ["energetic"],
+  "modern": ["modern"], "clean": ["modern"], "minimal": ["modern"], "futuristic": ["modern"], "technical": ["modern"], "retro": ["retro"], "vintage": ["retro"], "art deco": ["retro"]
+ },
+ "font_era": {"retro": ["retro"], "modern": ["modern"], "futuristic": ["modern"], "contemporary": [], "classic": [], "timeless": []},
+ "music_mood": {
+  "calm_ambient": ["calm", "soft"], "emotional_cinematic": ["soft", "formal"], "uplifting_motivational": ["energetic", "warm"],
+  "epic_heroic": ["energetic", "bold"], "dark_intense": ["cool", "bold"], "happy_playful": ["playful", "energetic"],
+  "sad_reflective": ["calm", "cool"], "suspense_tension": ["cool"], "chill_lofi": ["calm", "casual"], "energetic_hype": ["energetic", "bold"],
+  "elegant_classical": ["premium", "formal", "calm"], "trendy_pop": ["modern", "playful"], "corporate_clean": ["formal", "modern"]
+ }
+}

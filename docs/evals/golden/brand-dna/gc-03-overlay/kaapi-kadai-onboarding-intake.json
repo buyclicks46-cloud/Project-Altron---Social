@@ -1,0 +1,38 @@
+{
+  "_note": "synthetic_test_fixture - made-up brand. Not a client.",
+  "brand_name": "Kaapi Kadai",
+  "slug": "kaapi-kadai",
+  "location": "RS Puram, Coimbatore",
+  "is_subscription": false,
+  "instagram": {
+    "handle": "@kaapikadai.cbe",
+    "current_state": "120 followers, 9 posts, no reels yet"
+  },
+  "website": null,
+  "goal": "Fill weekday afternoons (2 pm to 5 pm) with regulars and students",
+  "brand_personality": {
+    "core_energy": [
+      "A",
+      "C"
+    ],
+    "style_layer": {
+      "A": "Grounded warmth",
+      "C": "Plain-spoken authority"
+    }
+  },
+  "segments": {
+    "customer_segments": [],
+    "offer_segments": [
+      "Filter coffee by the tumbler (₹30)",
+      "Morning tiffin combos (₹90)",
+      "Coffee powder packs to take home (250 g for ₹220)"
+    ],
+    "other_notes": ""
+  },
+  "messaging": {
+    "current_tagline": ""
+  },
+  "visual_assets": {
+    "logo": "00-client-files/logo.png"
+  }
+}

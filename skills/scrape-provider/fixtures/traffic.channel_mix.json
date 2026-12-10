@@ -1,0 +1,19 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "domain": "fixturebrew.example",
+      "trafficSources": {
+        "paidSocial": 0.21,
+        "paidSearch": 0.14,
+        "organicSearch": 0.31,
+        "social": 0.12,
+        "referral": 0.03,
+        "direct": 0.17,
+        "mail": 0.02
+      },
+      "monthlyVisits": 18000,
+      "bounceRate": 0.52
+    }
+  ]
+}

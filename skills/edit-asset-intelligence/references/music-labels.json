@@ -1,0 +1,10 @@
+{
+ "_note": "Zero-shot CLAP labels for music. moods = overall feel, vocals = sung vs instrumental. Edit and re-run analyze_music.py --relabel.",
+ "moods": {
+  "calm_ambient": "calm relaxing ambient music", "emotional_cinematic": "emotional cinematic orchestral music", "uplifting_motivational": "uplifting motivational inspiring music",
+  "epic_heroic": "epic heroic trailer music", "dark_intense": "dark intense tense music", "happy_playful": "happy playful fun upbeat music",
+  "sad_reflective": "sad reflective melancholic music", "suspense_tension": "mysterious suspenseful music", "chill_lofi": "chill lo-fi hip hop beat",
+  "energetic_hype": "energetic hype high-energy dance music", "elegant_classical": "elegant refined classical piano or strings", "trendy_pop": "trendy modern pop or trap beat",
+  "corporate_clean": "clean corporate background music"},
+ "vocals": {"vocal": "music with a singer singing lyrics", "instrumental": "instrumental music with no vocals"}
+}

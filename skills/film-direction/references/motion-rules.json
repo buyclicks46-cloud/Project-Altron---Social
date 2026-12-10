@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "status": "draft v1 (2026-12-07): thresholds come from the course sample and from pro-edit's written rules; only the 'eps' values are tuned on frames. Nothing here blocks a render yet. Kind ai_video (2026-12-08): every number measured on the 5 finished AI reels (client A 01-03, client B reel-01 and its November copy) and 4 storyboards. Kind brand_footage (2026-12-08): measured on the two client reels (sell-2, BUY-18L) and the client's original.",
+  "core": {
+    "frozen_run": {
+      "where": "video",
+      "max_s": 0.3,
+      "max_share": 0.05,
+      "hard_max_s": 0.8,
+      "eps": 0.25,
+      "why": "Owner said to tighten (2026-12-07). Course: never 5-6 frames (0.2 s) without motion. A card may rest briefly while a word is said, so a still stretch counts from 0.3 s, all of them together may fill at most 5 % of the reel, and none may pass 0.8 s. Sweep on Eligoo fl-12 to fl-15: at 0.3 s, fl-12 has 2 stretches (2 % of the reel), the other three 20 to 24 stretches (21 to 28 %). eps = mean pixel change between frames (0-255) below which a frame counts as still."
+    },
+    "shot_length": {
+      "where": "plan or video",
+      "median_s": [
+        0.7,
+        1.6
+      ],
+      "max_s": 3.0,
+      "why": "pro-edit: shots about 1 s, a clip up to about 3 s a shot."
+    },
+    "length_variety": {
+      "where": "plan",
+      "max_run_same_length": 5,
+      "tolerance": 0.12,
+      "why": "Course: vary scene lengths, no runs of the same action."
+    },
+    "transition_run": {
+      "where": "plan",
+      "max_run_same_tr": 6,
+      "why": "Course: no runs of the same action. pro-edit: about 64 % cuts, the rest are other entrances."
+    }
+  },
+  "kinds": {
+    "code": {
+      "handoff": {
+        "where": "plan",
+        "min_shots": 15,
+        "carry_overs": [
+          2,
+          4
+        ],
+        "carry_tr": [
+          "match",
+          "grow",
+          "mask"
+        ],
+        "max_cut_share": 0.8,
+        "why": "pro-edit, owner 2026-11-30: 2 to 4 carry-overs in a reel (a shape, card or word that carries from one shot into the next), at section changes."
+      },
+      "dead_space": {
+        "where": "plan",
+        "text_only_kinds": [
+          "headline",
+          "number",
+          "kinetic",
+          "ticklist",
+          "toggle",
+          "progress",
+          "end"
+        ],
+        "max_share": 0.4,
+        "why": "pro-edit: text-only cards a third of the shots or fewer. 0.4 is the relaxed limit for a brand whose code-mode default says so (Eligoo)."
+      }
+    },
+    "ai_video": {
+      "plan": "the /reel-director storyboard (.md): one beat per scene. scripts/ai_video.py reads it with reel-render's own parser.",
+      "shot_length": {
+        "where": "plan or video",
+        "median_s": [
+          4,
+          6
+        ],
+        "max_s": 6.5,
+        "why": "Replaces the core shot_length for this kind. A Full AI video is 5 AI scenes of 4 to 6 s (reel-director's fixed 4+6+6+6+6 s timeline; the image-to-video models make clips of about 5 to 6 s), so the Code numbers (median 0.7 to 1.6 s, longest 3 s) do not fit. Measured 2026-12-08 on the 5 finished AI reels: median 5 to 6 s. max_s 6.5 catches the 7 and 9 s scenes of client A 02 and 03."
+      },
+      "scene_length": {
+        "where": "plan",
+        "scenes": 5,
+        "min_s": 4,
+        "max_s": 6,
+        "why": "reel-director's timeline: scene 1 is 4 s, scenes 2 to 5 are 6 s. Measured 2026-12-08: client B reel-01's 6 s clips stopped moving 0.4 to 0.6 s before their scene ended in 3 of 5 scenes, and the 7 s scene 3 of client A 02 sat still in its last 0.3 s. A scene longer than the clip the model makes ends on a frozen picture. The client A 02 and 03 storyboards had 7 and 9 s scenes."
+      },
+      "scene_carry": {
+        "where": "plan",
+        "min_carries": 2,
+        "why": "Owner, 2026-12-07: the thread is continuity, not one device. In an AI reel: the next scene opens on something the last one ended on (the same person, object, place or shape), written in the beat's 'carries'. Counted 2026-12-08 in the storyboards: client B reel-01 carries 3 of 4 scene changes (the paper form, the desk, the passport it loops back to), client A 01 carries 1 (the home, scene 4 to 5). 2 of 4 is the floor."
+      },
+      "model_cut": {
+        "where": "video",
+        "max": 0,
+        "min_away_s": 0.35,
+        "block_change": 25,
+        "min_share": 0.4,
+        "why": "An image-to-video model sometimes cuts to another picture inside one scene. Measured 2026-12-08 at every hard change in 4 AI reels (picture cut into 8 x 9 colour blocks; a block counts as changed above 25 of 255): the two model cuts in client A 03 (2.6 s: another house; 20.3 s: other people) changed 56 % and 68 % of the blocks, the 16 planned scene changes 51 to 88 %, fast action on a picture that stays (client B's stamp at 2.5 s) and the logo popping in (client A 02 and 03 at 28.4 s) 17 to 21 %. 0.4 sits between. A change within 0.35 s of a planned scene change is that change."
+      }
+    },
+    "brand_footage": {
+      "plan": "pro-edit's Remotion premium plan.json (Variant: voiceover over b-roll): one beat per shot between two cuts; the client's designed end card starts at the plan's endCardAt and is the last, protected beat. scripts/brand_footage.py. Measured 2026-12-08 on the only two Brand footage reels: client reel sell-2 (32.2 s, 30 shots) and BUY-18L (29.9 s, 33 shots). Code rules not used here: handoff and dead_space (no carry transitions or text cards in this kind), same_action_run (every shot is a clip: 29 and 32 in a row in these reels, by design).",
+      "shot_length": {
+        "where": "plan or video",
+        "median_s": [
+          0.5,
+          3.0
+        ],
+        "max_s": 3.0,
+        "why": "Replaces the core shot_length for this kind; the end card is left out (end_card_silence measures it). The core floor of 0.7 s is reading time for a text card; a footage clip reads faster. Measured: client reel sell-2 median 0.68 s, BUY-18L 0.60 s (both delivered), the client's own original 0.56 s; Eligoo's one footage reference reel 2.77 s. Longest clip 1.8 s in both; 3.0 s is pro-edit's 'a clip up to about 3 s a shot'."
+      },
+      "transition_run": {
+        "off": true,
+        "why": "Every change in a footage reel is a cut to new footage: 28 and 32 plain cuts in a row in the two client reels, and only cuts (plus 3 dips to black) in the client's own original. The core run limit is for drawn cards, where the same entrance repeats the same move."
+      },
+      "flash_shot": {
+        "where": "plan",
+        "min_s": 0.2,
+        "why": "A shot under 0.2 s (5 frames at 25 fps) is a leftover, not a cut. Measured: the shortest kept shots in both reels are 0.4 s; the three shorter ones were all faults: BUY 6.40 s (2 frames of pure black between the salon and the street), BUY 18.04 s (a 4-frame sliver of another room between two shots of the same training room), sell-2 0.00 s (2 black frames before the fade-in). pro-edit's fix-round example is the same fault ('remove the tiny But clip')."
+      },
+      "end_card": {
+        "where": "plan and video",
+        "voice_db": -40,
+        "max_silent_s": 1.0,
+        "why": "Owner, 2026-12-08: the client's designed end card (phone number) may sit still while the voice talks over it, then at most 1 s of silent still card; nothing of ours is drawn on it (pro-edit: no grade, headline or caption). Measured: both reels end on the client's card, still 6.1 and 6.7 s (the client's own original has the same 6.7 s card); the voice reads the call to action over it for 4.9 s (sell-2) and 5.6 s (BUY), then the card sits silent 2.95 s (sell-2) and 1.02 s (BUY; its build notes say 0.9 s because they count the last word's fade, which is under -40 dB from 28.90 s). A slow push would need about 0.5 on a 6.6 s card (over max_push 0.4) and crops toward the phone number. voice_db: speech measured -11 to -27 dB per 0.1 s, the breath tail after the last word -52 to -55, digital silence -180. The card's start must be written in the plan (endCardAt): sell-2's last grade ends 24.65 s but its card enters at 25.00 s."
+      }
+    }
+  },
+  "direction": {
+    "why": "Plan-time rules for direction.json, checked before any render. The numbers for hand-offs and still stretches are the same ones the render check uses (kinds.code.handoff, core.frozen_run).",
+    "hero_at_allowed": [
+      "left-third",
+      "right-third",
+      "top-third",
+      "bottom-third",
+      "center",
+      "full"
+    ],
+    "hold_types": [
+      "none",
+      "clip",
+      "pan",
+      "push",
+      "drift",
+      "count",
+      "stagger",
+      "scroll",
+      "bob"
+    ],
+    "live_hold_types": [
+      "clip",
+      "count",
+      "stagger",
+      "scroll"
+    ],
+    "enter_s": 0.3,
+    "min_push_per_s": {
+      "default": 0.18,
+      "headline": 0.18,
+      "number": 0.35,
+      "end": 0.08
+    },
+    "max_push": 0.4,
+    "max_run_same": 3,
+    "flat_builds": [
+      "headline",
+      "number",
+      "kinetic",
+      "ticklist",
+      "toggle",
+      "progress",
+      "end",
+      "chat"
+    ],
+    "hold_note": "A hold counts as alive when its content changes (clip, count, stagger, scroll), when a push, pan, drift or bob is on a picture build (clip, full, screen: any movement shows on a detailed picture), or, on a flat build, when it is a push of at least min_push_per_s x the shot seconds (the plan shot field push; the engine draws nothing else on a flat card). Measured 2026-12-07 on five fl-15 cards at 1.0, 1.4 and 2.0 s: what decides still or moving is push per second, because the motion per frame is proportional to it. To clear eps 0.25 the headlines DAILY? and HEADACHE needed 0.156 a second, HOW MANY? 0.093, the number 45 0.33, the end card 0.058; the numbers here add about 10 %, 25 % for the end card. A number card longer than about 1.1 s would need more than max_push, so it must be shorter or carry a picture. kinetic, ticklist, toggle, progress and chat were not measured and use the default."
+  },
+  "not_measured_yet": [
+    "camera speed per frame (no 3D camera in a code reel; footage kinds need optical flow)",
+    "speed jumps between shots",
+    "text and logo inside the safe area (visual-checker does this on the finished file)",
+    "whether a shot looks cheap or stock (the reel-reviewer agent looks; not a number)",
+    "contact shadow and light match of the pasted mascot (the reel-reviewer notes it; the engine draws no shadow)",
+    "ai_video: two camera moves in one scene ('push-in, then tilt'). client A 03 had 3 such scenes and one broke (scene 4), but one of its 2 single-move scenes broke too: no link shown, so no rule",
+    "ai_video: a scene whose look drifts from the others. Colour jumps at scene changes measured 5 to 121 of 255 and are often meant (a bright wipe into a dark room); the reel-reviewer looks",
+    "ai_video: how much a scene moves. client B's flat illustrations move 0.4 to 1.3 a frame, close to the still line (eps 0.25); frozen_run catches a scene only once it falls under",
+    "brand_footage: how many shots carry something into the next (same place, person or object). The client's plans write no carries, so there is nothing to count yet; the direction-checker checks that a named carry is real",
+    "brand_footage: headline and caption readability on bright footage. pro-edit grades each shot from its text-zone brightness; the reel-reviewer looks at the frames",
+    "brand_footage: dips to black. sell-2 has three 0.2 s cuts to black that fade back up (also in the client's original): allowed; the 2-frame black flash in BUY is caught by flash_shot in the plan"
+  ]
+}

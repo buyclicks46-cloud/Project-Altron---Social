@@ -1,0 +1,20 @@
+{
+  "_note": "Turns the 'Sound / Transition Notes' cell of a reel script into cues. First matching rule per phrase wins; a phrase is one sentence or one part split on '+'. Edit here to teach it new wording. 'sfx' cues use the same roles as brand-edit-rules.json (cut, hit, accent, ui, build, shutter). Ambience / room-tone notes become the marker 'ambience_dropped' (layer removed 2026-11-23): no sound is placed. 'at' = scene_start | scene_end | scene_mid. Phrases that match nothing are returned as 'unparsed', never dropped.",
+  "rules": [
+    {"match": "bass hit|impact|slam|boom|thud",           "type": "sfx",   "role": "hit",     "at": "scene_start"},
+    {"match": "whoosh|swoosh|swipe|wipe|transition",                "type": "sfx",   "role": "cut",     "at": "scene_end"},
+    {"match": "chime|ding|notification|sparkle|bell",     "type": "sfx",   "role": "accent",  "at": "scene_start"},
+    {"match": "pluck|click|tap|pop",                      "type": "sfx",   "role": "ui",      "at": "scene_start"},
+    {"match": "shutter|camera",                           "type": "sfx",   "role": "shutter", "at": "scene_start"},
+    {"match": "riser|cinematic rise|build.?up|swell",     "type": "sfx",   "role": "build",   "at": "scene_end"},
+    {"match": "construction sound|ambient|ambience|texture|room tone", "type": "marker", "marker": "ambience_dropped"},
+    {"match": "music (begins|starts)|beat begins|intro",  "type": "music", "action": "start"},
+    {"match": "music lifts|lifts",                        "type": "music", "action": "lift"},
+    {"match": "resolves|finish",                          "type": "music", "action": "resolve"},
+    {"match": "softens",                                  "type": "music", "action": "soften"},
+    {"match": "richer|fuller",                            "type": "music", "action": "richer"},
+    {"match": "cinematic tone|warm.*tone|tone$",          "type": "music", "action": "mood"},
+    {"match": "logo|contact bar",                         "type": "marker","marker": "logo"},
+    {"match": "slow.?motion|slow cinematic motion|motion", "type": "marker","marker": "edit_note"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "_note": "Single source of truth for the SFX library. rights = provenance status; 'unverified' means the licence was not documented in the source repo - confirm before using in paid/client deliverables.",
+  "digital_readout": {"file": "textdigitalreadout.wav", "gain_db": -13.98, "use": "tech terms, digital actions, stats, reveals (favourite; 8-10 per track)", "rights": "unverified"},
+  "whoosh": {"file": "Whoosh 1.wav", "gain_db": -6.02, "use": "topic transitions, scene changes", "rights": "unverified"},
+  "mouse_click": {"file": "Mouse Click.wav", "gain_db": -13.98, "use": "click on, selecting UI, emphasis", "rights": "unverified"},
+  "double_click": {"file": "mixkit-fast-double-click-on-mouse-275.wav", "gain_db": -13.98, "use": "section starts, new topics", "rights": "mixkit-free-licence"},
+  "keyboard": {"file": "Keyboard-Button-Click-06-c-FesliyanStudios.com_.wav", "gain_db": -13.98, "use": "type, write, code, entering text", "rights": "fesliyan-free-licence"},
+  "air_hit": {"file": "mixkit-air-in-a-hit-2161.wav", "gain_db": -13.98, "use": "punchy intros, action verbs", "rights": "mixkit-free-licence"},
+  "ding": {"file": "Correct Ding.wav", "gain_db": -13.98, "use": "success, perfect, key points", "rights": "unverified"},
+  "notification": {"file": "mixkit-bike-notification-bell-590.wav", "gain_db": -13.98, "use": "tool names, alerts, pings", "rights": "mixkit-free-licence"},
+  "camera_shutter": {"file": "Camera Shutter 5.wav", "gain_db": -13.98, "use": "screenshots, showing results", "rights": "unverified"},
+  "digital_shutter": {"file": "mixkit-camera-digital-shutter-1432.wav", "gain_db": -13.98, "use": "screen captures, capturing code", "rights": "mixkit-free-licence"},
+  "riser": {"file": "Riser 3.wav", "gain_db": -13.98, "use": "build-up before reveals, power, massive", "rights": "unverified"},
+  "impact": {"file": "Impact 7.wav", "gain_db": -13.98, "use": "big reveals, dramatic NOT, punchlines", "rights": "unverified"}
+}

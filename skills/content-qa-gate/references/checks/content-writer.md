@@ -1,0 +1,16 @@
+# Check sheet: content-writer (the whole month)
+
+**Files on the slip:** `02-content-plan/{slug}-content-calendar.json`, and the month's Apps Script file `02-content-plan/{slug}-content-archive-*.gs` when it exists.
+**Sources:** `02-content-plan/{slug}-content-strategy.md` (Format Lock, Visual Format Tags, Per-Post Framework, Repurpose Sources, Funnel Phasing, Angle Map and This month's picks, Content Constraints, every Performance Feedback cycle), `02-content-plan/{slug}-hook-bank.json` when it exists, `02-content-plan/history/*.json` (earlier months) and `02-content-plan/fastlane/fl-*.json` when they exist, `01-brand/{slug}-brand-dna.md`, `01-brand/{slug}-icp.md`, `01-brand/{slug}-brand-strategy.md` (CTA Policy), `01-brand/{slug}-calibration.md` (only `active` rules) when it exists.
+
+This is the month as a whole. Each post's words are checked one by one by another checker: do not re-score copy, and do not judge a single caption's wording.
+
+1. **The month matches the Format Lock.** The calendar's `counts` and its posts per `type` equal the Format Lock. The reels' modes match the locked split, own and repurposed reels match their counts, and each `rp-NN` is used by exactly one post (`repurpose_of`). Every `scheduled_date` is inside the calendar's month.
+2. **Every post carries its plan.** Each post has a visual format tag from the strategy's list, a framework from Per-Post Framework (or the extracted one of its `rp-NN`), a `funnel_stage` no later than the current stage, and an angle from the Angle Map when the map exists. When the hook bank exists, `hook_pattern` is one of its patterns.
+3. **One ask, the right one.** Each post has one CTA, and its kind (Comment, Follow, Save, Share, or a DM inside a resource) is one the CTA Policy and Funnel Phasing allow at the post's stage.
+4. **No two posts are the same idea.** Two posts this month, or a post and an earlier month or a fast-lane post, with the same angle and the same point (the same thing taught or shown), or the same hook opening, are one idea twice. Same format or same pattern alone is not a fault.
+5. **The customer's main problems are covered.** Every angle in This month's picks has at least one post. When there are no picks: the Primary Pain in Brand DNA is in at least one post.
+6. **Last month's lessons are used.** Every change in the latest Performance Feedback cycle that the owner approved (not under "Proposed, not approved") is followed by this month's posts (for example a reel length, a paused hook style, a format change). Nothing to follow when no cycle exists.
+7. **The strategy's constraints hold for the month.** Each numbered Content Constraint and each `active` calibration rule that can be seen in the calendar (emoji count, one idea per post, the dumbbell rule's teach-then-show order, a banned word) is kept. Quote the post id and the line.
+8. **The sheet is the calendar.** When the `.gs` file exists, every post's date, hook, caption and CTA in it is word for word the calendar's, and it has no post the calendar does not have. No `.gs` file on disk (the sheet was written straight to Google Drive): a note, "sheet not on disk, not compared", never a fault.
+9. **Nothing new is made up.** No price, offer, discount, date of an event or brand fact that no brand file has (the owner's own claims in the brand files are never questioned).

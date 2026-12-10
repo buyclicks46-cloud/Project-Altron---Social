@@ -1,0 +1,31 @@
+{
+  "_note": "Single source for machine paths. A relative path starts from this skill folder; '~' is the user's home folder; on Mac/Linux 'Scripts/python.exe' is read as 'bin/python'. Empty = not used. Env vars still override: EDIT_ASSET_LIBRARY (library folder), EDIT_ASSET_ROOTS (';'-separated asset roots).",
+  "library": "../../Master Assets/Edit Assets/_system",
+  "asset_roots": [
+    "../../Master Assets/Edit Assets/shared/sfx",
+    "../../Master Assets/Edit Assets/shared/music",
+    "../../Master Assets/Edit Assets/shared-footage/grade",
+    "../../Master Assets/Edit Assets/shared-footage/transition",
+    "../../Master Assets/Edit Assets/shared-footage/overlay",
+    "../../Master Assets/Edit Assets/shared-footage/vfx"
+  ],
+  "reserve_root": "",
+  "downloads_inbox": "",
+  "layer_folders": true,
+  "intake_batch": "Edit presets 2026-11-05 (sorted v2)",
+  "intake_root": "../../Master Assets/Edit Assets/00-inbox",
+  "vision_python": "~/.claude-vision-data/venv/Scripts/python.exe",
+  "vision_hf_home": "~/.claude-vision-data/hf",
+  "sfx_python": "~/.claude-video-skills-data/soundeffects-venv/Scripts/python.exe",
+  "produce_python": "~/.claude-video-skills-data/leadgenman-produce-venv/Scripts/python.exe",
+  "font_primary_script": "../../Master Assets/Font Assets/primary-script.json",
+  "ffmpeg": "ffmpeg",
+  "ffprobe": "ffprobe",
+  "required_models": {
+    "vision_hf_home": [
+      "models--laion--clap-htsat-unfused",
+      "models--openai--clip-vit-base-patch32"
+    ],
+    "sfx_whisper": "whisper (openai-whisper) model cache, checked by doctor.py"
+  }
+}

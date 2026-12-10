@@ -1,0 +1,27 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "username": "fixturebrew",
+      "followersCount": 14200,
+      "postsCount": 412,
+      "latestPosts": [
+        {
+          "type": "Video",
+          "caption": "POV: your fridge has cold brew on tap",
+          "likesCount": 820,
+          "commentsCount": 41,
+          "videoViewCount": 22000,
+          "timestamp": "2026-09-18T09:00:00Z"
+        },
+        {
+          "type": "Image",
+          "caption": "New flavour drop: jaggery cold brew",
+          "likesCount": 190,
+          "commentsCount": 12,
+          "timestamp": "2026-09-15T09:00:00Z"
+        }
+      ]
+    }
+  ]
+}

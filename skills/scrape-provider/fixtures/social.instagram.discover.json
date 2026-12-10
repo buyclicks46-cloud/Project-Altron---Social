@@ -1,0 +1,12 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "username": "fixturebrew",
+      "followers": 14200,
+      "medianEngagementRate": 2.8,
+      "medianViews": 6100,
+      "postsPerMonth": 14
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "_about": "Business category (from the channel audit's business_category, or _brand_context.json brand.category) -> scene file. First keyword match wins; anything else uses the fallback. Add a row when a new scene is built.",
+  "scenes": [
+    { "id": "travel-agency", "file": "travel-agency.js", "keywords": ["travel", "tour", "visa", "holiday", "tourism", "ticketing"], "note": "office with desks, counter, globe, plane, wall board" }
+  ],
+  "fallback": { "id": "generic-office", "file": "generic-office.js", "note": "same room and object ids, no travel decor; say plainly that a bespoke scene is a separate build" }
+}

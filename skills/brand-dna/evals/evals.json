@@ -1,0 +1,23 @@
+{
+  "skill_name": "brand-dna",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build brand DNA for Eligoo. We're a digital marketing agency helping small businesses grow online through paid ads and SEO. Location: Pondicherry, India.",
+      "expected_output": "A brand-dna.md file with complete ICP (Service/Consulting category), voice register with tone rules, 3 differentiators, positioning statement in 'We help [who] achieve [outcome] without [obstacle]' format, counter-voice with 5 items, and all sections from the template.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I need brand DNA for FreshBite — we sell organic cold-pressed juices online, shipping across India. No website yet, just starting out.",
+      "expected_output": "A brand-dna.md with Wellness/Lifestyle or E-commerce/Retail category, ICP for health-conscious consumers, voice register, differentiators, positioning, counter-voice. Should handle plain text input (no URL to fetch).",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Create brand DNA for CodeCamp Academy — an online coding bootcamp offering full-stack web development courses with certifications and placement support.",
+      "expected_output": "A brand-dna.md with Education/EdTech category, ICP for aspiring developers, appropriate voice register, differentiators around certification and placement, positioning statement, counter-voice.",
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "searchQuery": {
+        "term": "cold brew coffee Bengaluru"
+      },
+      "organicResults": [
+        {
+          "title": "Fixture Brew Co",
+          "url": "https://fixturebrew.example"
+        },
+        {
+          "title": "Fixture Roasters",
+          "url": "https://fixtureroasters.example"
+        },
+        {
+          "title": "Fixture Bean Lab",
+          "url": "https://fixturebeanlab.example"
+        }
+      ],
+      "paidResults": [
+        {
+          "title": "Fixture Brew Co \u2014 Order Now",
+          "url": "https://fixturebrew.example/shop"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "advertiserName": "Fixture Brew Co",
+      "domain": "fixturebrew.example",
+      "shownForDays": 41,
+      "format": "TEXT",
+      "headline": "Cold Brew Delivered in Bengaluru",
+      "description": "Slow-steeped. Ready in 1 day."
+    },
+    {
+      "advertiserName": "Fixture Roasters",
+      "domain": "fixtureroasters.example",
+      "shownForDays": 12,
+      "format": "TEXT",
+      "headline": "Fresh Roasted Beans",
+      "description": "Roasted this week."
+    }
+  ]
+}

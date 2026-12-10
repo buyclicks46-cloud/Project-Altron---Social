@@ -1,0 +1,28 @@
+{
+  "_note": "Type treatments (owner, 2026-12-09). The brand's typography reference pictures give the STYLE; the brand's own Google fonts give the LETTERS. Each typography picture in the shared picture library carries one treatment name (read.treatment). The designer picks one treatment per post and writes these options into the layout file; stamp_text.py draws them. 'code': false = the look needs hand lettering or 3D type and cannot be stamped: use plain-stack and say so.",
+  "rules": [
+    "headline at least 5x the body size on layouts, up to 15x on posters (stamp_text type_checks warns under 4x)",
+    "skip a weight: heading and body at least 300 apart (Fredoka tops out at 700, so set the body lighter: Kanit 300)",
+    "every left-aligned block hangs off one edge",
+    "one font, two at most",
+    "no single word alone on a last line (stamp_text re-wraps it)",
+    "group with a line, a shape behind the text or one huge letter, not with more fonts"
+  ],
+  "treatments": {
+    "plain-stack": {"code": true, "what": "2-4 short lines stacked tight, each as big as the font allows, one accent word in the brand accent and biggest", "options": "lines[] with color; accent line max_size_pct higher"},
+    "sticker-outline": {"code": true, "what": "stacked caps with a thick light outline around every letter, like a sticker over the photo", "options": "each line: \"outline\": {\"color\": \"<light brand hex>\", \"width_pct\": 0.07}; text in the accent colour"},
+    "highlight-line": {"code": true, "what": "one line of the headline looks selected: a solid box behind it, optional mouse cursor at its end", "options": "that line: \"highlight\": {\"fill\": \"<accent hex>\", \"cursor\": true}, text in the light colour"},
+    "weight-contrast": {"code": true, "what": "same size, the key words heavy and the rest light, so weight alone does the emphasis", "options": "lines with \"weight\": 300 and \"weight\": 700 of the same family"},
+    "big-number": {"code": true, "what": "a huge number with a small unit word next to or under it, the first number in the accent", "options": "number line max_size_pct high, unit as a small body zone on the same left edge"},
+    "label-chip": {"code": true, "what": "a small solid chip with a short label (STEP 1, NEW) above a heading", "options": "a small zone with \"box\": {\"fill\": \"<accent hex>\", \"radius\": 12} above the stack, same left edge"},
+    "one-giant-word": {"code": true, "what": "one short word huge, filling the frame, a tiny note near it", "options": "a single-line stack with max_size_pct 0.25+; optional faint copy behind with \"opacity\": 0.12"},
+    "rule-separator": {"code": true, "what": "a short line under the headline separating it from the body (grouping)", "options": "stack zone \"rule\": {\"color\": \"<accent hex>\"}; body starts under ends_y_pct"},
+    "shape-behind": {"code": "partly", "what": "words on a bold shape (star burst, blob)", "options": "a rounded box behind the stack with \"box\"; other shapes need the image model to draw the shape only"},
+    "photo-strip": {"code": false, "what": "a thin photo strip cut into the type block", "options": "not stamped yet"},
+    "mixed-type-quote": {"code": "partly", "what": "a quote mixing light, bold and script", "options": "weight-contrast works; script needs a second (script) font, against the two-font rule"},
+    "3d-type": {"code": false, "what": "extruded or inflated 3D letters", "options": "not stamped; use plain-stack"},
+    "rough-lettering": {"code": false, "what": "hand-cut or printed rough letters", "options": "not stamped; use plain-stack"},
+    "caption-bar": {"code": true, "what": "a short white subtitle line low in the frame (video)", "options": "a plain small zone, centre aligned"},
+    "steps-carousel": {"code": true, "what": "numbered steps per slide: small chip, serif heading, short lines, a curly arrow to the next slide", "options": "label-chip + plain heading + body per slide; arrow is a graphic"}
+  }
+}

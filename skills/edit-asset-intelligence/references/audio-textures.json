@@ -1,0 +1,9 @@
+{
+ "_note": "Zero-shot CLAP texture words for sounds. Used by semantic_audio.py (scores are centred across the library, so a word that fits everything is not over-assigned). Edit and re-run `semantic_audio.py build`; no audio is re-read.",
+ "textures": {
+  "smooth": "a smooth silky sound", "gritty": "a gritty rough distorted sound", "glassy": "a glassy crystalline sound", "airy": "an airy breathy sound",
+  "metallic": "a metallic ringing sound", "wooden": "a dry wooden sound", "papery": "a paper or fabric rustle", "digital": "a digital synthetic electronic sound",
+  "organic": "a natural organic acoustic sound", "crackly": "a crackly fire or vinyl crackle sound", "analog_warm": "a warm analog tape sound",
+  "punchy": "a tight punchy sound", "boomy": "a deep boomy sub bass sound", "sparkly": "a sparkly shimmering sound"
+ }
+}

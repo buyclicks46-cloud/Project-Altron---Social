@@ -1,0 +1,23 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "pageName": "Fixture Brew Co",
+      "pageUrl": "https://facebook.com/fixturebrew",
+      "displayFormat": "VIDEO",
+      "isActive": true
+    },
+    {
+      "pageName": "Fixture Roasters",
+      "pageUrl": "https://facebook.com/fixtureroasters",
+      "displayFormat": "IMAGE",
+      "isActive": true
+    },
+    {
+      "pageName": "Fixture Brew Co",
+      "pageUrl": "https://facebook.com/fixturebrew",
+      "displayFormat": "VIDEO",
+      "isActive": true
+    }
+  ]
+}

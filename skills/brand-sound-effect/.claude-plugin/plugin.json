@@ -1,0 +1,11 @@
+{
+  "name": "brand-sound-effect",
+  "description": "Build a timed SFX audio track for a reel or video using local Whisper transcription and contextual sound mapping. Cross-platform fork (v2) of soundeffects-claude-code.",
+  "version": "2.0.0",
+  "author": {
+    "name": "Manthan Patel",
+    "url": "https://github.com/manthanpatelll"
+  },
+  "repository": "https://github.com/manthanpatelll/soundeffects-claude-code",
+  "license": "MIT"
+}

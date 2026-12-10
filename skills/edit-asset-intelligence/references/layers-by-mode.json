@@ -1,0 +1,114 @@
+{
+ "_note": "Which reel layers each reel mode may use (owner, 2026-11-23; docs/reel-modes-v2.md). The table is yes/no only; 'how much' lives in settings. Read by scripts/layers_by_mode.py and brand-edit finish.py compose. Old mode numbers (1.1-2.2) are read through 0 Pillars/conductor/scripts/reel_modes.py.",
+ "group_b": [
+  "grade",
+  "transition",
+  "overlay",
+  "vfx"
+ ],
+ "group_b_live": false,
+ "_group_b_live": "Owner, 2026-11-23: layers 2-5 stay OFF in every mode (as since 2026-11-05) until the owner's four-mode tests say they look good. Turning them on for the footage modes = set this to true; nothing else changes.",
+ "table": {
+  "brand-video-render": {
+   "base": true,
+   "grade": false,
+   "transition": false,
+   "overlay": false,
+   "vfx": false,
+   "motion_graphics": true,
+   "captions": true,
+   "brand_lock": true,
+   "voice": true,
+   "music": true,
+   "sfx": true
+  },
+  "brand-video-footage": {
+   "base": true,
+   "grade": true,
+   "transition": true,
+   "overlay": true,
+   "vfx": true,
+   "motion_graphics": true,
+   "captions": true,
+   "brand_lock": true,
+   "voice": true,
+   "music": true,
+   "sfx": true
+  },
+  "talking-head-render": {
+   "base": true,
+   "grade": false,
+   "transition": false,
+   "overlay": false,
+   "vfx": false,
+   "motion_graphics": true,
+   "captions": true,
+   "brand_lock": true,
+   "voice": true,
+   "music": true,
+   "sfx": true
+  },
+  "talking-head-footage": {
+   "base": true,
+   "grade": true,
+   "transition": true,
+   "overlay": true,
+   "vfx": true,
+   "motion_graphics": true,
+   "captions": true,
+   "brand_lock": true,
+   "voice": true,
+   "music": true,
+   "sfx": true
+  }
+ },
+ "settings": {
+  "_note": "How much of a 'yes' layer to use. Draft numbers, not tested yet: the owner's tests set the real ones before group_b_live goes true.",
+  "brand-video-footage": {
+   "grade": {
+    "strength_max": 0.8
+   },
+   "transition": {
+    "where": "any cut",
+    "max_per_10s": 1.5
+   },
+   "overlay": {
+    "opacity_max": 0.3
+   },
+   "vfx": {
+    "max_per_reel": 3
+   }
+  },
+  "talking-head-footage": {
+   "grade": {
+    "strength_max": 0.6
+   },
+   "transition": {
+    "where": "section changes and split/full layout switches only",
+    "max_per_10s": 0.7
+   },
+   "overlay": {
+    "opacity_max": 0.15,
+    "keep_face_clear": true,
+    "zone": "edges"
+   },
+   "vfx": {
+    "max_per_reel": 1,
+    "keep_face_clear": true
+   }
+  },
+  "brand-video-render": {
+   "transition": {
+    "where": "any cut; flashes on section changes",
+    "max_share_of_cuts": 0.4,
+    "kinds": "match, grow, mask (code-drawn carry-overs), swipe, slide, punch, burn/flash (library transition/built-in burn, flash, leak)"
+   }
+  }
+ },
+ "live_exceptions": {
+  "brand-video-render": [
+   "transition"
+  ]
+ },
+ "_live_exceptions": "Owner, 2026-11-24 (fl-05, ox8erlin layer study: 36% of ox8erlin's 448 cuts are moving or flash transitions): transitions are allowed in brand-video-render now, whatever group_b_live and the table say. Grade, overlay and VFX clips stay off there."
+}

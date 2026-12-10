@@ -1,0 +1,83 @@
+{
+ "_about": "Hand-maintained overlay. Never generated, never overwritten by build_contracts.py. A profile changes WHICH steps of pipeline-map.json apply to a brand, chosen by data on disk (an intake key) or by --profile. It never names an order: order stays in pipeline-map.json. When Project bigbang's production-tracks.json is available, move profiles there.",
+ "profiles": [
+  {
+   "id": "organic_only",
+   "title": "Organic-only (Project Booster Phase 1: Instagram organic)",
+   "when": {
+    "intake_key": "channel.locked",
+    "in": [
+     "instagram_organic"
+    ]
+   },
+   "tracks": [
+    "inbound"
+   ],
+   "skip_writes": [],
+   "waive_needs": [],
+   "skip_skills": [
+    "linkedin-skills"
+   ],
+   "on_demand_skills": [
+    "brand-sound-effect"
+   ],
+   "drop_checkpoints_containing": [
+    "channel-lock"
+   ],
+   "ignore_keys": [
+    "monthly_ad_budget",
+    "gross_margin_pct",
+    "lead_urgency",
+    "contact_list_size",
+    "sales_flags",
+    "monthly_capacity",
+    "revenue_gap_monthly",
+    "goals.reach",
+    "goals.blocker",
+    "discovery_intake.monthly_ad_budget",
+    "discovery_intake.gross_margin_pct",
+    "discovery_intake.lead_urgency",
+    "discovery_intake.contact_list_size",
+    "discovery_intake.monthly_capacity",
+    "goals.one_off_project",
+    "goals.sat01",
+    "price_tier",
+    "market_profile",
+    "fx_rate_used",
+    "max_affordable_cac",
+    "paid_affordable",
+    "growth_motion",
+    "cpl_source",
+    "organic_social_opportunity_score",
+    "seo_monthly_lead_estimate",
+    "email_viability",
+    "meta_active_ads",
+    "google_active_advertisers",
+    "google_avg_ad_age_days",
+    "linkedin_active_ads",
+    "paid_social_pct",
+    "paid_search_pct",
+    "organic_search_pct",
+    "linkedin_referral_pct",
+    "direct_email_pct",
+    "competitor_avg_followers",
+    "competitor_avg_engagement_rate",
+    "competitor_urls",
+    "meta_cpl_optimistic",
+    "meta_cpl_realistic",
+    "meta_cpl_conservative",
+    "google_cpl_optimistic",
+    "google_cpl_realistic",
+    "google_cpl_conservative",
+    "linkedin_cpl_optimistic",
+    "linkedin_cpl_realistic",
+    "linkedin_cpl_conservative",
+    "Slide 1",
+    "Slide 2",
+    "Slide 3",
+    "Slide 4",
+    "Slide 5"
+   ]
+  }
+ ]
+}

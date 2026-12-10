@@ -1,0 +1,7 @@
+{
+ "Bricolage Grotesque|400;500;700;800": true,
+ "Loubag|400;700": false,
+ "Loubag|700": false,
+ "Loubag|any": false,
+ "Zilla Slab|700": true
+}

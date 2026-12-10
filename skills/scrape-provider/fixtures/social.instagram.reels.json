@@ -1,0 +1,73 @@
+{
+  "_note": "FIXTURE DATA — invented, not real market data",
+  "items": [
+    {
+      "id": "fixture0001",
+      "shortCode": "Fx0001",
+      "caption": "nobody tells you your first 30 reels are supposed to flop\n#coldbrew #startuplife",
+      "hashtags": ["coldbrew", "startuplife"],
+      "mentions": [],
+      "url": "https://www.instagram.com/p/Fx0001/",
+      "commentsCount": 41,
+      "likesCount": 820,
+      "videoViewCount": 380000,
+      "videoPlayCount": 412000,
+      "timestamp": "2026-09-18T09:00:00.000Z",
+      "ownerUsername": "fixturebrew",
+      "ownerFullName": "Fixture Brew Co",
+      "videoDuration": 24.5,
+      "productType": "clips"
+    },
+    {
+      "id": "fixture0002",
+      "shortCode": "Fx0002",
+      "caption": "new flavour drop: jaggery cold brew",
+      "hashtags": [],
+      "mentions": [],
+      "url": "https://www.instagram.com/p/Fx0002/",
+      "commentsCount": 12,
+      "likesCount": 190,
+      "videoViewCount": 9800,
+      "videoPlayCount": 10700,
+      "timestamp": "2026-09-15T09:00:00.000Z",
+      "ownerUsername": "fixturebrew",
+      "ownerFullName": "Fixture Brew Co",
+      "videoDuration": 18.2,
+      "productType": "clips"
+    },
+    {
+      "id": "fixture0003",
+      "shortCode": "Fx0003",
+      "caption": "the steal: I copied a coffee shop's whole menu and nobody noticed",
+      "hashtags": ["coldbrew"],
+      "mentions": [],
+      "url": "https://www.instagram.com/p/Fx0003/",
+      "commentsCount": 63,
+      "likesCount": 2100,
+      "videoViewCount": 170000,
+      "videoPlayCount": 180000,
+      "timestamp": "2026-09-10T09:00:00.000Z",
+      "ownerUsername": "fixturebeans",
+      "ownerFullName": "Fixture Beans",
+      "videoDuration": 31.0,
+      "productType": "clips"
+    },
+    {
+      "id": "fixture0004",
+      "shortCode": "Fx0004",
+      "caption": "our monday morning routine (it's boring on purpose)",
+      "hashtags": [],
+      "mentions": [],
+      "url": "https://www.instagram.com/p/Fx0004/",
+      "commentsCount": 9,
+      "likesCount": 240,
+      "videoViewCount": 14800,
+      "videoPlayCount": 16100,
+      "timestamp": "2026-09-08T09:00:00.000Z",
+      "ownerUsername": "fixturebeans",
+      "ownerFullName": "Fixture Beans",
+      "videoDuration": 27.4,
+      "productType": "clips"
+    }
+  ]
+}

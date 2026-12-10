@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "slug": "brand-slug",
+  "brand_name": "Brand Name",
+  "channel": "instagram_organic",
+  "cadence": {
+    "type": "monthly",
+    "run_day": 25,
+    "plans_month": "next"
+  },
+  "counts": {
+    "reels": 1,
+    "carousels": 1,
+    "posters": 1,
+    "stories": 1
+  },
+  "caps": {
+    "max_jobs": {
+      "t2i": 14,
+      "i2i": 14,
+      "i2v": 6,
+      "tts": 6,
+      "stt": 40,
+      "sound": 20,
+      "avatar": 1,
+      "scrape": 10
+    },
+    "max_runtime_minutes": 150,
+    "max_rerolls_per_asset": 1
+  },
+  "approvals": {
+    "render": "standing-cap",
+    "publish": "manual",
+    "brand_changes": "manual",
+    "note": "render: 'standing-cap' = the owner pre-approved spend up to caps.max_jobs; 'ask' = stop and request approval every run. publish must stay 'manual'."
+  },
+  "quality": {
+    "block_on": [
+      "wrong_size",
+      "missing_logo",
+      "text_mismatch",
+      "no_audio",
+      "bad_loudness"
+    ]
+  },
+  "notify": {
+    "method": "push",
+    "on": [
+      "ready_for_review",
+      "blocked",
+      "needs_approval"
+    ]
+  },
+  "voice": {
+    "provider": "minimax",
+    "voice_id": "Wise_Woman",
+    "speed": 1.05,
+    "_sarvam_alternative": {
+      "provider": "sarvam",
+      "language": "ta-IN",
+      "model": "bulbul:v3",
+      "speaker": "kavitha",
+      "pace": 1.0
+    }
+  }
+}

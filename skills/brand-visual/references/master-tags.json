@@ -1,0 +1,41 @@
+{
+ "_note": "The one tag list for every asset and every brand profile. Four groups. Add a tag here when a brand truly needs one; never keep a separate list per brand. A tag not set on an asset means not checked or not present, never a low score.",
+ "subject": [
+  "person", "group of people", "worker", "family", "couple", "child", "hand",
+  "skyline", "high-rise", "building", "house", "villa", "heritage building", "construction site", "street", "landscape", "beach", "sky",
+  "interior", "living room", "office", "patio", "steps", "floor", "wall", "curtain", "backdrop",
+  "building materials", "tools", "machinery", "vehicle", "aeroplane", "road sign", "product", "book", "stationery", "food", "flowers", "plants", "furniture", "map pin",
+  "blueprint", "grid", "dashboard", "mobile app", "listing card", "progress card", "chart", "timeline", "table", "icons", "button", "logo badge", "invoice", "lettering", "abstract shapes", "plain surface", "city illustration", "robot",
+  "Diwali", "Holi", "Christmas", "Halloween", "Hanukkah", "Kwanzaa", "Lunar New Year", "Valentine's Day"
+ ],
+ "style": [
+  "photo", "3D render", "illustration", "line drawing", "flat vector", "blueprint drawing", "UI design", "infographic", "poster", "mockup", "collage", "vintage print", "type poster", "ad layout",
+  "sans-serif", "serif", "slab serif", "script", "handwritten", "display", "monospace",
+  "geometric sans", "humanist sans", "grotesque sans", "neo grotesque sans", "rounded sans", "superellipse sans", "glyphic sans",
+  "didone serif", "fat face serif", "old style serif", "modern serif", "transitional serif", "venetian serif", "scotch serif",
+  "humanist slab", "geometric slab", "clarendon slab", "formal script", "informal script", "upright script",
+  "brush", "distressed", "pixel", "stencil", "blackletter", "art deco", "art nouveau", "techno", "wacky", "blobby", "woodtype", "inline", "medieval", "shaded", "tuscan",
+  "non-latin-first", "tamil script", "devanagari script", "telugu script", "malayalam script", "kannada script", "bengali script", "gujarati script", "barcode font", "symbol font", "redaction font",
+  "film burn", "light leak", "flash", "glitch", "dust grain", "ambient light",
+  "whoosh", "impact", "stinger", "riser", "reverse", "swipe", "ui click", "ui pop", "notification", "bell", "shutter", "digital glitch", "burn sound", "sparkle", "piano note", "mouse click", "metal", "laser", "keyboard", "wood tool", "nature", "machine", "ambience", "crowd", "voice", "music",
+  "orchestral", "electronic", "hip hop", "lo-fi", "rock", "pop", "ambient music", "indian classical", "folk", "corporate music", "acoustic",
+  "piano", "strings", "guitar", "drums", "flute", "sitar or tabla", "synth", "choir"
+ ],
+ "look": [
+  "white background", "light background", "grey background", "dark background", "blue background", "red background", "orange background", "yellow background",
+  "red accent", "warm colours", "cool colours", "neutral colours", "vivid colours", "muted colours", "black and white",
+  "daylight", "soft light", "golden light", "hard shadows", "soft shadow", "glowing lines",
+  "high contrast", "low contrast", "minimal", "busy", "textured", "grainy", "glossy", "glass effect", "rounded corners", "fine lines", "empty space", "repeating pattern",
+  "big type", "condensed type", "chunky type",
+  "condensed", "wide", "heavy strokes", "thin strokes", "high stroke contrast", "low stroke contrast",
+  "fast flicker", "slow movement", "full screen", "small area", "bright", "dark", "strong effect", "subtle effect", "vintage look", "futuristic look",
+  "warm grade", "cool grade", "high contrast grade", "low contrast grade", "faded blacks", "teal and orange", "punchy colour", "muted colour",
+  "deep sound", "bright sound", "short sound", "long sound", "sharp start", "slow start", "fast tempo", "mid tempo", "slow tempo", "vocals", "instrumental"
+ ],
+ "use": [
+  "background", "lighting", "hero", "typography", "ui-elements", "texture", "world-architecture", "atmosphere", "ground",
+  "heading", "body", "easy reading", "learn to write",
+  "transition", "overlay", "colour grade", "sound effect", "ui sound", "build-up", "background music",
+  "text space left", "text space right", "text space top", "text space bottom"
+ ]
+}

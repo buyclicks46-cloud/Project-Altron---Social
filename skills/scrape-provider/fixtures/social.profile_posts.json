@@ -1,0 +1,54 @@
+{
+  "_note": "FIXTURE DATA — invented, not real market data. Field names follow a real apify/instagram-post-scraper test run (2026-11-14, detailedData).",
+  "items": [
+    {
+      "id": "fixture-p-0001",
+      "shortCode": "FxP001",
+      "type": "Video",
+      "productType": "clips",
+      "caption": "3 reasons visas get rejected #visa #travel",
+      "hashtags": ["visa", "travel"],
+      "url": "https://www.instagram.com/p/FxP001/",
+      "commentsCount": 2,
+      "likesCount": 23,
+      "videoPlayCount": 274,
+      "videoDuration": 24.5,
+      "isPinned": false,
+      "timestamp": "2026-11-13T09:00:00.000Z",
+      "ownerUsername": "fixturetravel",
+      "latestComments": [
+        {"text": "Useful, thanks", "ownerUsername": "fixturefan1", "timestamp": "2026-11-13T12:00:00.000Z", "likesCount": 0}
+      ]
+    },
+    {
+      "id": "fixture-p-0002",
+      "shortCode": "FxP002",
+      "type": "Sidecar",
+      "productType": "carousel_container",
+      "caption": "Singapore visa checklist, save this",
+      "hashtags": ["singapore"],
+      "url": "https://www.instagram.com/p/FxP002/",
+      "commentsCount": 0,
+      "likesCount": 7,
+      "isPinned": false,
+      "timestamp": "2026-11-10T09:00:00.000Z",
+      "ownerUsername": "fixturetravel",
+      "latestComments": []
+    },
+    {
+      "id": "fixture-p-0003",
+      "shortCode": "FxP003",
+      "type": "Image",
+      "productType": "feed",
+      "caption": "Festival greetings from the team",
+      "hashtags": [],
+      "url": "https://www.instagram.com/p/FxP003/",
+      "commentsCount": 0,
+      "likesCount": 2,
+      "isPinned": false,
+      "timestamp": "2026-11-05T09:00:00.000Z",
+      "ownerUsername": "fixturetravel",
+      "latestComments": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "note": "One entry per scheduled client. Paths only: no keys, no client data. Real file: ~/.eligoo-routines/clients.json",
+  "clients": [
+    { "slug": "brand-slug", "brand_name": "Brand Name", "workspace": "D:/path/to/the brand workspace", "status": "active" }
+  ]
+}

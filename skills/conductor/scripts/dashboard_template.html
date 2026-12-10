@@ -1,0 +1,219 @@
+<title>Brand Pipeline Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* layout: sticky "you are here" banner, phase rail, then one card per stage */
+:root {
+  --bg: #f4f6fa; --panel: #ffffff; --fg: #141a2b; --muted: #5d6781; --line: #dde2ee;
+  --accent: #2f5bff; --accent-soft: #e6ecff;
+  --ok: #12805c; --ok-soft: #dff4ea; --warn: #a65f00; --warn-soft: #fdf0d5; --bad: #b3261e; --bad-soft: #fbe3e1;
+  --off: #8a93aa; --off-soft: #eceff6;
+  --display: "Familjen Grotesk", system-ui, sans-serif; --body: "Hanken Grotesk", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1220; --panel: #151c30; --fg: #e7ebf6; --muted: #98a3c0; --line: #27314d;
+  --accent: #7b97ff; --accent-soft: #1d2a55;
+  --ok: #4cd09b; --ok-soft: #12332a; --warn: #f0b64e; --warn-soft: #3a2c10; --bad: #ff8a80; --bad-soft: #3d1a18;
+  --off: #7c87a6; --off-soft: #1b2338; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d1220; --panel: #151c30; --fg: #e7ebf6; --muted: #98a3c0; --line: #27314d;
+  --accent: #7b97ff; --accent-soft: #1d2a55;
+  --ok: #4cd09b; --ok-soft: #12332a; --warn: #f0b64e; --warn-soft: #3a2c10; --bad: #ff8a80; --bad-soft: #3d1a18;
+  --off: #7c87a6; --off-soft: #1b2338; color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-block: 24px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.top h1 { font-size: 28px; line-height: 1.15; }
+.top .sub { color: var(--muted); font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; background: var(--panel); color: var(--muted); border: 0; padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.here { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.here .lbl { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.here .big { font-family: var(--display); font-size: 22px; font-weight: 700; margin-top: 2px; }
+.here .why { color: var(--muted); margin-top: 2px; }
+.ring { --p: 0; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--ok) calc(var(--p) * 1%), var(--off-soft) 0); }
+.ring span { width: 58px; height: 58px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.ringcap { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
+
+.rail { display: flex; gap: 0; overflow-x: auto; padding-bottom: 4px; }
+.ph { flex: 1 0 104px; position: relative; padding: 0 6px; text-align: center; font-size: 12.5px; color: var(--muted); }
+.ph::before { content: ""; position: absolute; top: 11px; left: -50%; width: 100%; height: 2px; background: var(--line); z-index: 0; }
+.ph:first-child::before { display: none; }
+.ph .dot { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 6px; background: var(--bg); border: 2px solid var(--off); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--off); }
+.ph.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ph.done::before, .ph.current::before { background: var(--ok); }
+.ph.current .dot { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.ph.current { color: var(--fg); font-weight: 600; }
+
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.stage.current { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.stage.off { background: transparent; border-style: dashed; }
+.shead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.shead h2 { font-size: 18px; }
+.owner { color: var(--muted); font-size: 13px; font-weight: 400; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+.pill.done { background: var(--ok-soft); color: var(--ok); }
+.pill.ready { background: var(--accent-soft); color: var(--accent); }
+.pill.stale { background: var(--warn-soft); color: var(--warn); }
+.pill.blocked { background: var(--bad-soft); color: var(--bad); }
+.pill.off, .pill.ondemand { background: var(--off-soft); color: var(--off); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.steps li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.steps .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.steps .nm { font-weight: 600; overflow-wrap: anywhere; }
+.steps .tech { font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.cps { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp { font-size: 12.5px; background: var(--warn-soft); color: var(--warn); border-radius: 6px; padding: 3px 8px; }
+.cplbl { font-size: 12px; color: var(--muted); }
+.why-off { color: var(--muted); font-size: 13px; }
+.formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.fmt .t { display: flex; justify-content: space-between; font-size: 13px; }
+.bar { height: 8px; background: var(--off-soft); border-radius: 4px; overflow: hidden; margin-top: 4px; position: relative; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); opacity: .45; }
+.bar b { position: absolute; inset: 0 auto 0 0; background: var(--ok); }
+.fmt .nx { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.notes { border: 1px solid var(--warn); background: var(--warn-soft); color: var(--fg); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; }
+.notes ul { margin: 6px 0 0; padding-left: 18px; }
+.team { display: none; }
+.is-team .team { display: block; }
+.is-team .steps .team { display: block; }
+.foot { color: var(--muted); font-size: 12.5px; }
+@media (max-width: 560px) { .here { grid-template-columns: 1fr; } .top h1 { font-size: 24px; } }
+@media (prefers-reduced-motion: no-preference) { .ring { transition: background .4s; } }
+</style>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <div>
+      <h1 id="brand">Brand pipeline</h1>
+      <div class="sub" id="stamp"></div>
+    </div>
+    <div class="seg" role="group" aria-label="View">
+      <button id="vClient" aria-pressed="true">Client view</button>
+      <button id="vTeam" aria-pressed="false">Team view</button>
+    </div>
+  </div>
+  <section class="here" aria-live="polite">
+    <div>
+      <div class="lbl">You are here</div>
+      <div class="big" id="hereName"></div>
+      <div class="why" id="hereWhy"></div>
+    </div>
+    <div><div class="ring" id="ring"><span id="ringTxt"></span></div><div class="ringcap">steps complete</div></div>
+  </section>
+  <div id="notes"></div>
+  <nav class="rail" id="rail" aria-label="Pipeline phases"></nav>
+  <div id="stages" style="display:flex;flex-direction:column;gap:14px"></div>
+  <div class="foot">Status is read from the files in the brand workspace, not typed in by hand. Complete means the step's output file exists; Needs refresh means an earlier step changed after it ran.</div>
+</div>
+
+<script>
+const D = __DATA__;
+const STAMP = "__STAMP__";
+const PHASES = [
+  ["Brand foundation", ["F0"]], ["Content plan", ["I1"]], ["Creative & video", ["I2", "S2"]],
+  ["Approve & publish", ["I3", "I4", "I5"]], ["Paid ads", ["I6", "I7", "I8"]], ["Leads to revenue", ["I9"]],
+  ["Outbound sales", ["O1", "O2", "O3", "O4", "O5"]], ["Goal tasks", ["G1", "G2", "G3", "G4"]], ["Measure & learn", ["E"]]
+];
+const LABEL = { done: "Complete", ready: "Ready to run", stale: "Needs refresh", blocked: "Waiting", "on demand": "On demand" };
+const KEY = s => s.replace(/\s/g, "");
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const stageById = Object.fromEntries(D.stages.map(s => [s.id, s]));
+const nextStep = (D.next && D.next[0]) || null;
+const clean = String;
+const pretty = s => s.replace(/\s*\(.*\)/, "").replace(/-/g, " ").replace(/^./, c => c.toUpperCase());
+
+function phaseState(ids) {
+  const sts = ids.map(i => stageById[i]).filter(Boolean);
+  const steps = sts.flatMap(s => s.steps);
+  if (nextStep && ids.includes(nextStep.stage)) return "current";
+  const gated = steps.filter(x => x.status !== "on demand");
+  if (gated.length && gated.every(x => x.status === "done")) return "done";
+  return "todo";
+}
+const real = D.stages.filter(s => s.on).flatMap(s => s.steps).filter(x => x.status !== "on demand");
+const doneN = real.filter(x => x.status === "done").length;
+
+document.getElementById("brand").textContent = D.slug.charAt(0).toUpperCase() + D.slug.slice(1) + " · brand pipeline";
+document.getElementById("stamp").textContent = "Snapshot " + STAMP + (D.channels.length ? " · channels: " + D.channels.map(c => c.replace("_", " ")).join(", ") : "");
+const pct = real.length ? Math.round(doneN * 100 / real.length) : 0;
+document.getElementById("ring").style.setProperty("--p", pct);
+document.getElementById("ringTxt").textContent = doneN + "/" + real.length;
+if (nextStep) {
+  const st = stageById[nextStep.stage];
+  document.getElementById("hereName").textContent = "Next up: " + pretty(nextStep.skill);
+  document.getElementById("hereWhy").textContent = st.title + " · " + st.owner + " · " + (nextStep.reason === "ready" ? "all inputs are in place" : nextStep.reason);
+} else {
+  document.getElementById("hereName").textContent = "Nothing queued";
+  document.getElementById("hereWhy").textContent = "Every switched-on step is complete.";
+}
+if (D.notes.length) {
+  const n = el("div", "notes team"); n.appendChild(el("b", null, "Heads-up for the team"));
+  const ul = el("ul"); D.notes.forEach(t => ul.appendChild(el("li", null, clean(t)))); n.appendChild(ul);
+  document.getElementById("notes").appendChild(n);
+}
+const rail = document.getElementById("rail");
+PHASES.forEach(([name, ids], i) => {
+  const st = phaseState(ids); const p = el("div", "ph " + st);
+  const d = el("div", "dot", st === "done" ? "✓" : String(i + 1)); p.append(d, el("div", null, name)); rail.appendChild(p);
+});
+
+const root = document.getElementById("stages");
+D.stages.forEach(s => {
+  const cur = nextStep && nextStep.stage === s.id;
+  const card = el("section", "stage " + (cur ? "current " : "") + (s.on ? "" : "off"));
+  const head = el("div", "shead");
+  const h = el("h2", null, s.title); h.appendChild(el("span", "owner", "  ·  " + s.owner));
+  const allDone = s.on && s.steps.length && s.steps.every(x => x.status === "done");
+  const pill = el("span", "pill " + (cur ? "ready" : allDone ? "done" : s.on ? "stale" : "off"),
+    cur ? "In progress" : allDone ? "Complete" : s.on ? "Switched on" : "Not started");
+  head.append(h, pill); card.appendChild(head);
+  if (!s.on) {
+    card.appendChild(el("div", "why-off", s.id === "F0" ? "" : "Switches on after the foundation and goal plan are approved. " ));
+    const t = el("div", "why-off team", "Why off: " + clean(s.why)); card.appendChild(t);
+  }
+  if (s.steps.length) {
+    const ul = el("ul", "steps");
+    s.steps.forEach(x => {
+      const li = el("li"); const row = el("div", "row");
+      row.append(el("span", "nm", pretty(x.label)), el("span", "pill " + KEY(x.status), LABEL[x.status] || x.status));
+      li.appendChild(row);
+      if (x.missing.length) { const m = el("div", "tech team", "needs " + x.missing.join(", ")); li.appendChild(m); }
+      if (x.keys_missing.length) { const k = el("div", "tech team", x.keys_missing.length + " intake field(s) unanswered"); k.title = x.keys_missing.join("\n"); li.appendChild(k); }
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+  }
+  if (s.id === "I2" && D.per_post) {
+    const f = el("div", "formats");
+    Object.entries(D.per_post).forEach(([k, v]) => {
+      const c = el("div", "fmt"); const t = el("div", "t"); t.append(el("b", null, k.charAt(0).toUpperCase() + k.slice(1) + "s"), el("span", null, v.rendered + " finished · " + v.briefed + " briefed · " + v.posts + " planned"));
+      const b = el("div", "bar"); const i1 = el("i"); i1.style.width = (v.briefed * 100 / v.posts) + "%"; const b1 = el("b"); b1.style.width = (v.rendered * 100 / v.posts) + "%"; b.append(i1, b1);
+      c.append(t, b); if (v.next && v.next.length) c.appendChild(el("div", "nx", "Next: " + v.next.join(", ")));
+      f.appendChild(c);
+    });
+    card.appendChild(f);
+  }
+  if (s.checkpoints.length) {
+    card.appendChild(el("div", "cplbl", "Needs a human decision"));
+    const c = el("div", "cps"); s.checkpoints.forEach(t => c.appendChild(el("span", "cp", clean(t)))); card.appendChild(c);
+  }
+  root.appendChild(card);
+});
+
+const app = document.getElementById("app");
+function setView(team) {
+  app.classList.toggle("is-team", team);
+  document.getElementById("vTeam").setAttribute("aria-pressed", team);
+  document.getElementById("vClient").setAttribute("aria-pressed", !team);
+}
+document.getElementById("vTeam").onclick = () => setView(true);
+document.getElementById("vClient").onclick = () => setView(false);
+</script>

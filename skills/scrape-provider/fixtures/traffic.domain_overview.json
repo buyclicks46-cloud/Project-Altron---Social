@@ -1,0 +1,14 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "domain": "fixturebrew.example",
+      "monthlyVisits": 18000,
+      "topKeywords": [
+        "cold brew bengaluru",
+        "cold brew concentrate"
+      ],
+      "authorityScore": 22
+    }
+  ]
+}

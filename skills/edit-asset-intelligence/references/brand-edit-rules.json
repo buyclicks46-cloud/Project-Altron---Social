@@ -1,0 +1,542 @@
+{
+ "_note": "Turns brand signals into edit preferences. Axes are 0-10 from _brand_context.json personality_axes: energy (calm->high), register (accessible->premium), tone (casual->formal), time (trendy->timeless). Each weight = base + energy*e + register*r + tone*t + time*m, with each axis centred on 5 and scaled to -1..1. Edit this file to retune every brand at once.",
+ "sfx_types": {
+  "whoosh": {
+   "base": 1.0,
+   "e": 0.2,
+   "r": 0.0,
+   "t": 0.0,
+   "m": 0.0
+  },
+  "swipe": {
+   "base": 0.7,
+   "e": 0.1,
+   "r": 0.1,
+   "t": 0.0,
+   "m": 0.0
+  },
+  "impact": {
+   "base": 0.6,
+   "e": 0.7,
+   "r": -0.1,
+   "t": 0.0,
+   "m": 0.0
+  },
+  "stinger": {
+   "base": 0.4,
+   "e": 0.6,
+   "r": 0.1,
+   "t": 0.1,
+   "m": 0.0
+  },
+  "riser": {
+   "base": 0.4,
+   "e": 0.5,
+   "r": 0.0,
+   "t": 0.0,
+   "m": 0.0
+  },
+  "reverse": {
+   "base": 0.3,
+   "e": 0.3,
+   "r": 0.1,
+   "t": 0.0,
+   "m": 0.0
+  },
+  "ui_click": {
+   "base": 0.5,
+   "e": 0.0,
+   "r": -0.2,
+   "t": -0.1,
+   "m": -0.2
+  },
+  "ui_pop": {
+   "base": 0.4,
+   "e": 0.2,
+   "r": -0.5,
+   "t": -0.5,
+   "m": -0.2
+  },
+  "notification": {
+   "base": 0.5,
+   "e": 0.0,
+   "r": 0.2,
+   "t": 0.1,
+   "m": 0.0
+  },
+  "bell": {
+   "base": 0.3,
+   "e": -0.2,
+   "r": 0.4,
+   "t": 0.3,
+   "m": 0.3
+  },
+  "piano": {
+   "base": 0.2,
+   "e": -0.3,
+   "r": 0.5,
+   "t": 0.4,
+   "m": 0.5
+  },
+  "sparkle": {
+   "base": 0.3,
+   "e": 0.0,
+   "r": 0.3,
+   "t": -0.1,
+   "m": -0.1
+  },
+  "shutter": {
+   "base": 0.4,
+   "e": 0.0,
+   "r": 0.1,
+   "t": 0.1,
+   "m": 0.2
+  },
+  "glitch": {
+   "base": 0.2,
+   "e": 0.6,
+   "r": -0.4,
+   "t": -0.4,
+   "m": -0.7
+  },
+  "laser": {
+   "base": 0.1,
+   "e": 0.5,
+   "r": -0.3,
+   "t": -0.3,
+   "m": -0.7
+  },
+  "burn": {
+   "base": 0.3,
+   "e": 0.0,
+   "r": 0.0,
+   "t": 0.0,
+   "m": 0.3
+  },
+  "keyboard": {
+   "base": 0.1,
+   "e": 0.0,
+   "r": -0.1,
+   "t": 0.1,
+   "m": -0.1
+  },
+  "mouse": {
+   "base": 0.1,
+   "e": 0.0,
+   "r": -0.1,
+   "t": 0.0,
+   "m": -0.1
+  }
+ },
+ "sfx_moods": {
+  "soft": {
+   "base": 0.0,
+   "e": -0.8,
+   "r": 0.2,
+   "t": 0.2,
+   "m": 0.1
+  },
+  "aggressive": {
+   "base": 0.0,
+   "e": 0.8,
+   "r": -0.3,
+   "t": -0.2,
+   "m": 0.0
+  },
+  "dark": {
+   "base": 0.0,
+   "e": 0.2,
+   "r": 0.2,
+   "t": 0.2,
+   "m": 0.0
+  },
+  "bright": {
+   "base": 0.1,
+   "e": 0.2,
+   "r": 0.0,
+   "t": -0.2,
+   "m": -0.1
+  },
+  "warm": {
+   "base": 0.0,
+   "e": -0.2,
+   "r": 0.1,
+   "t": 0.0,
+   "m": 0.2
+  },
+  "cinematic": {
+   "base": 0.1,
+   "e": 0.3,
+   "r": 0.3,
+   "t": 0.2,
+   "m": 0.2
+  },
+  "playful": {
+   "base": 0.0,
+   "e": 0.2,
+   "r": -0.6,
+   "t": -0.8,
+   "m": -0.2
+  },
+  "clean": {
+   "base": 0.1,
+   "e": -0.1,
+   "r": 0.2,
+   "t": 0.3,
+   "m": 0.0
+  },
+  "gritty": {
+   "base": 0.0,
+   "e": 0.4,
+   "r": -0.5,
+   "t": -0.3,
+   "m": -0.1
+  },
+  "premium": {
+   "base": 0.0,
+   "e": -0.1,
+   "r": 0.8,
+   "t": 0.3,
+   "m": 0.3
+  }
+ },
+ "roles": {
+  "cut": {
+   "types": [
+    "whoosh",
+    "swipe", "glitch", "burn"
+   ],
+   "count": "cuts",
+   "max_dur_s": 1.6,
+   "_max_dur_s": "a sound on a cut must be short (same window as brand-sound-effect pool.py ROLE_DUR cut); long glitch/burn files are skipped"
+  },
+  "hit": {
+   "types": [
+    "impact",
+    "stinger"
+   ],
+   "count": 2,
+   "min_energy": 0
+  },
+  "accent": {
+   "types": [
+    "notification",
+    "bell",
+    "piano",
+    "sparkle"
+   ],
+   "count": 2
+  },
+  "ui": {
+   "types": [
+    "ui_click",
+    "ui_pop",
+    "mouse",
+    "keyboard"
+   ],
+   "count": 2
+  },
+  "build": {
+   "types": [
+    "riser",
+    "reverse"
+   ],
+   "count": 1,
+   "min_energy": 4
+  },
+  "shutter": {
+   "types": [
+    "shutter"
+   ],
+   "count": 1
+  }
+ },
+ "avoid_keywords": {
+  "neon": [
+   "glitch",
+   "laser"
+  ],
+  "glitch": [
+   "glitch",
+   "laser"
+  ],
+  "cyber": [
+   "glitch",
+   "laser"
+  ],
+  "aggressive": [
+   "glitch"
+  ],
+  "loud": [
+   "glitch"
+  ],
+  "playful": [
+   "ui_pop"
+  ],
+  "cartoon": [
+   "ui_pop"
+  ],
+  "gimmick": [
+   "ui_pop",
+   "laser",
+   "glitch"
+  ]
+ },
+ "density_per_30s": {
+  "base": 6,
+  "per_energy_point": 1.6
+ },
+ "gain_db": {
+  "base": -14.0,
+  "per_energy_point": 0.6,
+  "whoosh_base": -6.0
+ },
+ "min_confidence": 0.45,
+ "_author_labels_note": "When the sound checker is unsure (below min_confidence) or names a type reels do not use, a pack author's own category (sfx_kit_meta.category, wyzowl) decides the type, scored author_label_conf (0.68 = median of the checker's confident scores, 2026-11-19). A category that maps to a type not in sfx_types (foley) stays out of picking; sort_sfx_library.py uses the same map for folders.",
+ "author_label_conf": 0.68,
+ "author_category_types": {"interface": "ui_click", "notifications": "notification", "digital": "glitch", "writing-and-drawing": "foley", "booms-and-bass": "impact",
+  "keyboard": "keyboard", "logo-stings": "stinger", "risers-and-fallers": "riser", "impacts": "impact", "mechanical": "foley", "foley": "foley",
+  "data": "ui_pop", "everyday-props": "foley", "whooshes": "whoosh", "swishes-and-zips": "whoosh", "pops": "ui_pop", "shimmers": "sparkle",
+  "cinematic-hits": "impact", "shape-changes": "ui_pop", "tones": "notification", "money": "foley", "swipes": "swipe", "reverse-whooshes": "reverse",
+  "appear-and-vanish": "sparkle", "time": "foley", "bounce-spin-zoom": "ui_pop", "phone": "notification", "celebration": "sparkle"},
+ "quiet_start_ok": ["riser", "reverse"],
+ "min_role_score": 0.35,
+ "min_type_weight": 0.2,
+ "transition_styles": {
+  "flash": {
+   "base": 0.6,
+   "e": 0.5,
+   "r": -0.1,
+   "t": -0.1,
+   "m": -0.2
+  },
+  "burn": {
+   "base": 0.5,
+   "e": 0.0,
+   "r": 0.2,
+   "t": 0.0,
+   "m": 0.4
+  },
+  "leak": {
+   "base": 0.6,
+   "e": -0.3,
+   "r": 0.5,
+   "t": 0.3,
+   "m": 0.3
+  },
+  "glitch": {
+   "base": 0.1,
+   "e": 0.6,
+   "r": -0.4,
+   "t": -0.4,
+   "m": -0.7
+  }
+ },
+ "overlay_styles": {
+  "dust_grain": {
+   "base": 0.5,
+   "e": -0.3,
+   "r": 0.3,
+   "t": 0.2,
+   "m": 0.5
+  },
+  "ambient_light": {
+   "base": 0.6,
+   "e": -0.1,
+   "r": 0.3,
+   "t": 0.1,
+   "m": 0.2
+  }
+ },
+ "intensity": {
+  "strong": {
+   "base": 0,
+   "e": 0.5,
+   "r": -0.3,
+   "t": -0.2,
+   "m": 0
+  },
+  "medium": {
+   "base": 0.1,
+   "e": 0,
+   "r": 0,
+   "t": 0,
+   "m": 0
+  },
+  "soft": {
+   "base": 0,
+   "e": -0.4,
+   "r": 0.3,
+   "t": 0.2,
+   "m": 0.1
+  }
+ },
+ "lut_looks": {
+  "warm_cinematic": {
+   "base": 0.3,
+   "e": 0,
+   "r": 0.3,
+   "t": 0.1,
+   "m": 0.2
+  },
+  "cool_clean": {
+   "base": 0.3,
+   "e": 0,
+   "r": 0.1,
+   "t": 0.3,
+   "m": -0.1
+  },
+  "teal_orange": {
+   "base": 0.3,
+   "e": 0.5,
+   "r": -0.1,
+   "t": -0.3,
+   "m": -0.4
+  },
+  "muted_film": {
+   "base": 0.2,
+   "e": -0.4,
+   "r": 0.4,
+   "t": 0.3,
+   "m": 0.5
+  },
+  "punchy": {
+   "base": 0.3,
+   "e": 0.6,
+   "r": -0.4,
+   "t": -0.4,
+   "m": -0.5
+  },
+  "vintage_fade": {
+   "base": 0.1,
+   "e": -0.3,
+   "r": 0.1,
+   "t": -0.2,
+   "m": 0.5
+  },
+  "neutral_clean": {
+   "base": 0.3,
+   "e": -0.1,
+   "r": 0.3,
+   "t": 0.5,
+   "m": 0.1
+  }
+ },
+ "colour_match_bonus": {
+  "match": 0.4,
+  "neutral": 0.15,
+  "mismatch": -0.2
+ },
+ "_note_video": "transition_styles/overlay_styles score clips from video_analysis; intensity adds a second weight; clip warmth (mood) is matched to the palette. lut_looks score LUTs from lut_analysis (technical_conversion LUTs are never picked). Same axes and scaling as sfx_types.",
+ "music_moods": {
+  "calm_ambient": {
+   "base": 0.2,
+   "e": -0.8,
+   "r": 0.2,
+   "t": 0.2,
+   "m": 0.1
+  },
+  "emotional_cinematic": {
+   "base": 0.3,
+   "e": -0.1,
+   "r": 0.4,
+   "t": 0.2,
+   "m": 0.3
+  },
+  "uplifting_motivational": {
+   "base": 0.4,
+   "e": 0.3,
+   "r": -0.1,
+   "t": -0.2,
+   "m": 0
+  },
+  "epic_heroic": {
+   "base": 0.2,
+   "e": 0.6,
+   "r": 0.1,
+   "t": 0,
+   "m": 0.1
+  },
+  "dark_intense": {
+   "base": 0.1,
+   "e": 0.5,
+   "r": 0.1,
+   "t": 0.1,
+   "m": -0.1
+  },
+  "happy_playful": {
+   "base": 0.2,
+   "e": 0.3,
+   "r": -0.5,
+   "t": -0.7,
+   "m": -0.2
+  },
+  "sad_reflective": {
+   "base": 0.1,
+   "e": -0.6,
+   "r": 0.2,
+   "t": 0.3,
+   "m": 0.3
+  },
+  "suspense_tension": {
+   "base": 0,
+   "e": 0.2,
+   "r": 0,
+   "t": 0.1,
+   "m": 0
+  },
+  "chill_lofi": {
+   "base": 0.2,
+   "e": -0.4,
+   "r": -0.3,
+   "t": -0.5,
+   "m": -0.4
+  },
+  "energetic_hype": {
+   "base": 0.1,
+   "e": 0.9,
+   "r": -0.5,
+   "t": -0.4,
+   "m": -0.4
+  },
+  "elegant_classical": {
+   "base": 0,
+   "e": -0.5,
+   "r": 0.8,
+   "t": 0.6,
+   "m": 0.8
+  },
+  "trendy_pop": {
+   "base": 0.1,
+   "e": 0.5,
+   "r": -0.3,
+   "t": -0.4,
+   "m": -0.8
+  },
+  "corporate_clean": {
+   "base": 0.3,
+   "e": -0.1,
+   "r": 0.2,
+   "t": 0.6,
+   "m": 0.2
+  }
+ },
+ "music": {
+  "count": 3,
+  "gain_db": -18,
+  "vocal_penalty": 0.4,
+  "vocal_threshold": 0.7,
+  "tempo_fit_bonus": 0.3,
+  "tempo_miss_penalty": 0.3,
+  "fade_s": 1.5,
+  "min_dur_s": 20
+ },
+ "transition_len_s": [
+  0.3,
+  2.5
+ ],
+ "overlay_len_s": [
+  3,
+  15
+ ]
+}

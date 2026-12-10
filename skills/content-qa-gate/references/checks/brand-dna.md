@@ -1,0 +1,15 @@
+# Check sheet: brand-dna
+
+**Files on the slip:** `01-brand/{slug}-brand-dna.md`, `01-brand/{slug}-icp.md`
+**Sources:** `01-brand/{slug}-channel-audit.md`, `01-brand/{slug}-onboarding-intake.json`, `00-client-files/`. Both 01-brand sources are required: a missing one is a fault, because nothing here can then be traced.
+
+1. **Every name and every number has a source.** Go through both files line by line, the tables, examples and "First 3 Actions" too: each amount, percentage, count, time, date, place, product, person, competitor and tool must be in a source or be a correct sum from one. Carried-over rows that name their own source (`[forum]`, `[reviews]`, `[owner]`) are sourced by it. A `[guess]` label excuses an opinion about how people feel; it never excuses a number or a name.
+2. **The customer is one real kind of person**: a role or life situation, where they are, and what makes them buy now. "Small businesses", "anyone who...", "people who like quality" is a fault. The primary customer is the first group in the intake; the other picked groups come second, none is lost, none is added. Offers are the picked ones.
+3. **Positioning** has the form "We help {who} {get what} without {what they want to avoid}", with that same customer in it, and something this business really sells.
+4. **Voice.** The register is the one picked in the intake (A Warm & Friendly, B Bold & Direct, C Expert & Credible, D Energetic & Motivating, with its style). The voice rules and the counter-voice fit that register and do not fight each other. The counter-voice has 4 to 6 entries, each with a reason.
+5. **Exactly three differentiators**, each about this business: read it with its reason and put each competitor from the audit in its place. It is a fault only when it fits all of them, because it names nothing particular. Setting the business apart from one named competitor is enough; that another one might say it too is a note. (An owner's claim needs no proof.)
+6. **The two files agree**: customer, pains, buying triggers, offers and prices, channels, do-not-target. No do-not-target group contains a picked customer group. They disagree only when both cannot be true: more detail in one file, other words, or the same pain ranked higher in one of them is fine.
+7. **No template text left**: brackets to fill in, "TBD", an example from another business. Two lines are standard text in every brand and never a fault: the note under the customer snapshot ("deliberately lightweight", it may point to a deeper ICP) and "Lead source context" ("warm retargeting pool" there only means people who already saw the brand).
+8. Files dated 2026-11-26 or later also have the Brand Word List and the Resonance section (Section I). The words really stand where the list says they were found, and each line in Section I carries its source tag. Earlier files do not need them.
+
+Outside words for feelings, pains and habits of the customer are this step's job: they are fine when they follow from the customer and carry no invented name or number.

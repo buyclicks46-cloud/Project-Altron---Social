@@ -1,0 +1,10 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "advertiser": "Fixture Corp Coffee",
+      "country": "IN",
+      "format": "SPONSORED_STATUS_UPDATE"
+    }
+  ]
+}

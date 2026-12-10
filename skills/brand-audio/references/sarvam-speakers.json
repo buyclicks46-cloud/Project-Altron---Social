@@ -1,0 +1,16 @@
+{
+ "model": "bulbul:v3",
+ "source": "https://docs.sarvam.ai/api-reference-docs/text-to-speech/convert (read 2026-11-19)",
+ "note": "The official list has no gender, age or tone for any speaker: never describe one from its name. Suggest by sampling the same line and letting the owner listen. Names are lowercase and only valid with bulbul:v3.",
+ "speakers": ["shubh", "aditya", "ritu", "priya", "neha", "rahul", "pooja", "rohan", "simran", "kavya", "amit", "dev", "ishita",
+              "shreya", "ratan", "varun", "manan", "sumit", "roopa", "kabir", "aayan", "ashutosh", "advait", "anand", "tanya", "tarun",
+              "sunny", "mani", "gokul", "vijay", "shruti", "suhani", "mohit", "kavitha", "rehan", "soham", "rupali"],
+ "tried": {
+  "aditya": "fl-01 (2026-11-17): said the key word 'Approve' correctly in en-IN; used for the reel",
+  "amit": "fl-01: said 'Approve' correctly",
+  "priya": "fl-01: the transcript misheard 'Approve'",
+  "simran": "fl-01: the transcript misheard 'Approve'"
+ },
+ "languages": ["bn-IN", "en-IN", "gu-IN", "hi-IN", "kn-IN", "ml-IN", "mr-IN", "od-IN", "pa-IN", "ta-IN", "te-IN"],
+ "pace": [0.5, 2.0]
+}

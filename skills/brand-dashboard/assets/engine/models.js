@@ -1,0 +1,10 @@
+import desk from './models/desk.glb';
+import chairDesk from './models/chairDesk.glb';
+import computerScreen from './models/computerScreen.glb';
+import computerKeyboard from './models/computerKeyboard.glb';
+import loungeSofa from './models/loungeSofa.glb';
+import tableCoffee from './models/tableCoffee.glb';
+import bookcaseOpen from './models/bookcaseOpen.glb';
+import pottedPlant from './models/pottedPlant.glb';
+import lampRoundFloor from './models/lampRoundFloor.glb';
+export default { desk, chairDesk, computerScreen, computerKeyboard, loungeSofa, tableCoffee, bookcaseOpen, pottedPlant, lampRoundFloor };

@@ -1,0 +1,11 @@
+{
+  "name": "brand-edit",
+  "description": "Video content production bundle: autonomous rough cut, SRT caption fixing, YouTube descriptions, Instagram captions, ffmpeg finishing. Cross-platform fork (v2) of leadgenman-video-skills.",
+  "version": "2.0.0",
+  "author": {
+    "name": "Manthan Patel",
+    "url": "https://github.com/manthanpatelll"
+  },
+  "repository": "https://github.com/manthanpatelll/leadgenman-video-skills",
+  "license": "MIT"
+}

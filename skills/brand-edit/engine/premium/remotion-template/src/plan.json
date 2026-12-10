@@ -1,0 +1,819 @@
+{
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "durationInSeconds": 41.733,
+ "video": "source.mp4",
+ "subject": "subject.webm",
+ "mode": "smooth",
+ "grade": "contrast(1)",
+ "grades": [],
+ "captions": {
+  "y": 0.705,
+  "size": 54,
+  "emphasis": [
+   "Claude.",
+   "perfect.",
+   "definitely",
+   "DM."
+  ]
+ },
+ "sfxVolume": 0.8,
+ "shots": [
+  {
+   "start": 0.0,
+   "end": 5.27,
+   "from": 1.0,
+   "to": 1.035,
+   "follow": true
+  },
+  {
+   "start": 5.27,
+   "end": 8.63,
+   "from": 1.1,
+   "to": 1.135,
+   "follow": true
+  },
+  {
+   "start": 8.63,
+   "end": 12.1,
+   "from": 1.03,
+   "to": 1.065,
+   "follow": true
+  },
+  {
+   "start": 12.1,
+   "end": 14.17,
+   "from": 1.13,
+   "to": 1.1649999999999998,
+   "follow": true
+  },
+  {
+   "start": 14.17,
+   "end": 16.53,
+   "from": 1.0,
+   "to": 1.035,
+   "follow": true
+  },
+  {
+   "start": 16.53,
+   "end": 19.47,
+   "from": 1.1,
+   "to": 1.135,
+   "follow": true
+  },
+  {
+   "start": 19.47,
+   "end": 21.37,
+   "from": 1.03,
+   "to": 1.065,
+   "follow": true
+  },
+  {
+   "start": 21.37,
+   "end": 23.43,
+   "from": 1.13,
+   "to": 1.1649999999999998,
+   "follow": true
+  },
+  {
+   "start": 23.43,
+   "end": 25.93,
+   "from": 1.0,
+   "to": 1.035,
+   "follow": true
+  },
+  {
+   "start": 25.93,
+   "end": 28.57,
+   "from": 1.1,
+   "to": 1.135,
+   "follow": true
+  },
+  {
+   "start": 28.57,
+   "end": 29.47,
+   "from": 1.03,
+   "to": 1.065,
+   "follow": true
+  },
+  {
+   "start": 29.47,
+   "end": 31.8,
+   "from": 1.13,
+   "to": 1.1649999999999998,
+   "follow": true
+  },
+  {
+   "start": 31.8,
+   "end": 34.37,
+   "from": 1.0,
+   "to": 1.035,
+   "follow": true
+  },
+  {
+   "start": 34.37,
+   "end": 36.5,
+   "from": 1.1,
+   "to": 1.135,
+   "follow": true
+  },
+  {
+   "start": 36.5,
+   "end": 38.17,
+   "from": 1.03,
+   "to": 1.065,
+   "follow": true
+  },
+  {
+   "start": 38.17,
+   "end": 41.733,
+   "from": 1.13,
+   "to": 1.1649999999999998,
+   "follow": true
+  }
+ ],
+ "punches": [
+  {
+   "at": 31.92,
+   "scale": 1.12,
+   "dur": 0.3,
+   "hold": 0.25,
+   "release": 0.45
+  }
+ ],
+ "dissolves": [],
+ "flashes": [],
+ "headlines": [
+  {
+   "start": 0.12,
+   "end": 0.9,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "this video",
+     "style": "impact",
+     "size": 187,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.0
+    },
+    {
+     "text": "guys,",
+     "style": "script",
+     "size": 90,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -9,
+     "dx": -373,
+     "dy": -207,
+     "delay": 0.05
+    }
+   ]
+  },
+  {
+   "start": 0.95,
+   "end": 3.45,
+   "anchor": "head",
+   "y": -0.115,
+   "lines": [
+    {
+     "text": "not edited in",
+     "style": "sansLight",
+     "size": 58,
+     "gradient": "white",
+     "anim": "words",
+     "dx": -150,
+     "delay": 0.05
+    },
+    {
+     "text": "PREMIERE PRO",
+     "style": "impact",
+     "size": 156,
+     "gradient": "white",
+     "anim": "rise",
+     "delay": 0.45
+    }
+   ]
+  },
+  {
+   "start": 3.55,
+   "end": 5.28,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "Claude",
+     "style": "impact",
+     "size": 250,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.25
+    },
+    {
+     "text": "edited with",
+     "style": "script",
+     "size": 88,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -9,
+     "dx": -186,
+     "dy": -257,
+     "delay": 0.0
+    }
+   ]
+  },
+  {
+   "start": 5.3,
+   "end": 6.4,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "1 month",
+     "style": "impact",
+     "size": 230,
+     "gradient": "white",
+     "anim": "rise",
+     "delay": 0.28
+    },
+    {
+     "text": "tried it for",
+     "style": "script",
+     "size": 84,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -9,
+     "dx": -205,
+     "dy": -238,
+     "delay": 0.0
+    }
+   ]
+  },
+  {
+   "start": 6.42,
+   "end": 8.66,
+   "anchor": "head",
+   "y": -0.115,
+   "lines": [
+    {
+     "text": "a custom",
+     "style": "sansLight",
+     "size": 58,
+     "gradient": "white",
+     "anim": "words",
+     "dx": -170,
+     "delay": 0.0
+    },
+    {
+     "text": "SKILL",
+     "style": "impact",
+     "size": 250,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.45
+    }
+   ]
+  },
+  {
+   "start": 8.75,
+   "end": 9.8,
+   "anchor": "head",
+   "y": -0.115,
+   "lines": [
+    {
+     "text": "in my",
+     "style": "sansLight",
+     "size": 58,
+     "gradient": "white",
+     "anim": "words",
+     "dx": -200,
+     "delay": 0.0
+    },
+    {
+     "text": "BRAND THEME",
+     "style": "impact",
+     "size": 170,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.3
+    }
+   ]
+  },
+  {
+   "start": 13.0,
+   "end": 13.8,
+   "anchor": "head",
+   "y": -0.07,
+   "lines": [
+    {
+     "text": "perfect",
+     "style": "script",
+     "size": 150,
+     "gradient": "yellowSolid",
+     "anim": "pop",
+     "rot": -6
+    }
+   ]
+  },
+  {
+   "start": 13.85,
+   "end": 16.2,
+   "anchor": "head",
+   "y": -0.115,
+   "lines": [
+    {
+     "text": "this editing",
+     "style": "sansLight",
+     "size": 58,
+     "gradient": "white",
+     "anim": "words",
+     "dx": -150,
+     "delay": 0.0
+    },
+    {
+     "text": "QUALITY",
+     "style": "impact",
+     "size": 240,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.55
+    }
+   ]
+  },
+  {
+   "start": 16.25,
+   "end": 17.95,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "trained",
+     "style": "impact",
+     "size": 240,
+     "gradient": "white",
+     "anim": "rise",
+     "delay": 0.25
+    },
+    {
+     "text": "I",
+     "style": "script",
+     "size": 96,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -9,
+     "dx": -395,
+     "dy": -254,
+     "delay": 0.0
+    }
+   ]
+  },
+  {
+   "start": 18.1,
+   "end": 19.5,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "made a skill",
+     "style": "script",
+     "size": 120,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -6
+    }
+   ]
+  },
+  {
+   "start": 19.55,
+   "end": 21.42,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "for you",
+     "style": "impact",
+     "size": 240,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.6
+    },
+    {
+     "text": "I'm giving it",
+     "style": "script",
+     "size": 84,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -9,
+     "dx": -206,
+     "dy": -246,
+     "delay": 0.0
+    }
+   ]
+  },
+  {
+   "start": 23.55,
+   "end": 25.95,
+   "anchor": "head",
+   "y": -0.115,
+   "lines": [
+    {
+     "text": "change it to",
+     "style": "sansLight",
+     "size": 58,
+     "gradient": "white",
+     "anim": "words",
+     "dx": -150,
+     "delay": 0.0
+    },
+    {
+     "text": "YOUR BRAND",
+     "style": "impact",
+     "size": 187,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.55
+    }
+   ]
+  },
+  {
+   "start": 26.0,
+   "end": 28.55,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "skill sheet",
+     "style": "impact",
+     "size": 170,
+     "gradient": "white",
+     "anim": "rise",
+     "delay": 0.6
+    },
+    {
+     "text": "get a",
+     "style": "script",
+     "size": 88,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -9,
+     "dx": -375,
+     "dy": -192,
+     "delay": 0.0
+    }
+   ]
+  },
+  {
+   "start": 28.65,
+   "end": 30.55,
+   "anchor": "head",
+   "y": -0.115,
+   "lines": [
+    {
+     "text": "your",
+     "style": "sansLight",
+     "size": 58,
+     "gradient": "white",
+     "anim": "words",
+     "dx": -200,
+     "delay": 0.0
+    },
+    {
+     "text": "TEXT ANIMATION",
+     "style": "impact",
+     "size": 133,
+     "gradient": "white",
+     "anim": "type",
+     "delay": 0.4
+    }
+   ]
+  },
+  {
+   "start": 30.6,
+   "end": 31.88,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "colors",
+     "style": "impact",
+     "size": 240,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.25
+    },
+    {
+     "text": "your text",
+     "style": "script",
+     "size": 86,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -9,
+     "dx": -209,
+     "dy": -248,
+     "delay": 0.0
+    }
+   ]
+  },
+  {
+   "start": 31.95,
+   "end": 32.28,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "zoom in",
+     "style": "impact",
+     "size": 230,
+     "gradient": "white",
+     "anim": "rise",
+     "delay": 0.0
+    }
+   ]
+  },
+  {
+   "start": 32.3,
+   "end": 34.4,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "zoom out",
+     "style": "impact",
+     "size": 220,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.0
+    }
+   ],
+   "behind": true
+  },
+  {
+   "start": 34.5,
+   "end": 35.5,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "if you like it...",
+     "style": "script",
+     "size": 110,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -6
+    }
+   ]
+  },
+  {
+   "start": 35.5,
+   "end": 38.12,
+   "anchor": "head",
+   "y": -0.115,
+   "lines": [
+    {
+     "text": "start your",
+     "style": "sansLight",
+     "size": 58,
+     "gradient": "white",
+     "anim": "words",
+     "dx": -170,
+     "delay": 0.0
+    },
+    {
+     "text": "NEXT VIDEO",
+     "style": "impact",
+     "size": 187,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.45
+    }
+   ]
+  },
+  {
+   "start": 39.4,
+   "end": 41.733,
+   "anchor": "head",
+   "y": -0.075,
+   "lines": [
+    {
+     "text": "\"SKILL\"",
+     "style": "impact",
+     "size": 230,
+     "gradient": "yellowSolid",
+     "anim": "rise",
+     "delay": 0.15
+    },
+    {
+     "text": "comment",
+     "style": "script",
+     "size": 92,
+     "gradient": "white",
+     "anim": "pop",
+     "rot": -9,
+     "dx": -274,
+     "dy": -243,
+     "delay": 0.0
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "start": 1.6,
+   "end": 3.45,
+   "anchor": "head",
+   "x": 0.26,
+   "y": 0.17,
+   "from": "right",
+   "rot": 4,
+   "kind": "timeline",
+   "icon": "play",
+   "title": "Premiere Pro",
+   "sub": "not used"
+  },
+  {
+   "start": 9.82,
+   "end": 12.0,
+   "anchor": "head",
+   "x": -0.21,
+   "y": 0.12,
+   "from": "left",
+   "rot": -4,
+   "icon": "sparkle",
+   "title": "SaaS animation",
+   "w": 330
+  },
+  {
+   "start": 10.56,
+   "end": 12.0,
+   "anchor": "head",
+   "x": 0.21,
+   "y": 0.12,
+   "from": "right",
+   "rot": 4,
+   "icon": "transition",
+   "title": "UI animation",
+   "w": 330
+  },
+  {
+   "start": 11.4,
+   "end": 13.0,
+   "anchor": "head",
+   "x": -0.21,
+   "y": 0.22,
+   "from": "left",
+   "rot": -3,
+   "icon": "text",
+   "title": "Text animation",
+   "w": 330
+  },
+  {
+   "start": 12.0,
+   "end": 13.0,
+   "anchor": "head",
+   "x": 0.21,
+   "y": 0.23,
+   "from": "right",
+   "rot": 3,
+   "kind": "wave",
+   "icon": "sound",
+   "title": "Sound effects",
+   "w": 330
+  },
+  {
+   "start": 21.46,
+   "end": 23.5,
+   "anchor": "head",
+   "x": 0.0,
+   "y": 0.17,
+   "from": "bottom",
+   "rot": 0,
+   "icon": "ai",
+   "title": "Upload to Claude",
+   "sub": "editorial-reel-style.skill",
+   "w": 520
+  },
+  {
+   "start": 39.3,
+   "end": 41.733,
+   "anchor": "head",
+   "x": 0.0,
+   "y": 0.2,
+   "from": "bottom",
+   "kind": "comment",
+   "title": "SKILL",
+   "clickAt": 40.45
+  }
+ ],
+ "doodles": [
+  {
+   "start": 2.55,
+   "end": 3.45,
+   "anchor": "head",
+   "x": 0.26,
+   "y": 0.17,
+   "kind": "x",
+   "size": 200
+  },
+  {
+   "start": 13.1,
+   "end": 13.8,
+   "anchor": "head",
+   "x": 0.24,
+   "y": -0.13,
+   "kind": "sparkle",
+   "size": 56
+  },
+  {
+   "start": 13.3,
+   "end": 13.8,
+   "anchor": "head",
+   "x": -0.26,
+   "y": -0.07,
+   "kind": "sparkle",
+   "size": 40
+  },
+  {
+   "start": 14.6,
+   "end": 16.2,
+   "anchor": "head",
+   "x": -0.33,
+   "y": -0.1,
+   "kind": "sparkle",
+   "size": 52
+  },
+  {
+   "start": 30.8,
+   "end": 31.88,
+   "anchor": "head",
+   "x": 0.33,
+   "y": -0.13,
+   "kind": "sparkle",
+   "size": 56
+  },
+  {
+   "start": 20.2,
+   "end": 21.4,
+   "anchor": "head",
+   "x": 0.3,
+   "y": -0.2,
+   "kind": "sparkle",
+   "size": 54
+  },
+  {
+   "start": 36.4,
+   "end": 38.1,
+   "anchor": "head",
+   "x": -0.32,
+   "y": -0.2,
+   "kind": "sparkle",
+   "size": 54
+  },
+  {
+   "start": 40.7,
+   "end": 41.733,
+   "anchor": "head",
+   "x": 0.3,
+   "y": 0.08,
+   "kind": "sparkle",
+   "size": 50
+  }
+ ],
+ "stats": [],
+ "pills": [],
+ "chips": [],
+ "strikes": [],
+ "sfx": [],
+ "skyOverlay": {
+  "strength": 0.62,
+  "reach": 0.48
+ },
+ "zoomOuts": [
+  {
+   "at": 0.0,
+   "from": 2.1,
+   "dur": 0.55
+  }
+ ],
+ "cuts": [
+  5.27,
+  8.63,
+  12.1,
+  14.17,
+  16.53,
+  19.47,
+  21.37,
+  23.43,
+  25.93,
+  28.57,
+  29.47,
+  31.8,
+  34.37,
+  36.5,
+  38.17
+ ],
+ "burns": [],
+ "vignette": false,
+ "sfxAuto": false
+}

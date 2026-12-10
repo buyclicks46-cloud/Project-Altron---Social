@@ -1,0 +1,13 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "_request": "best cold brew coffee in Bengaluru",
+      "searchResult": {
+        "title": "Top 5 cold brews",
+        "url": "https://fixture-listicle.example"
+      },
+      "markdown": "Fixture Brew Co and Fixture Roasters lead... @fixturebrew on Instagram"
+    }
+  ]
+}

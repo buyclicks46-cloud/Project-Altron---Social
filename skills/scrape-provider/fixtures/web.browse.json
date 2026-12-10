@@ -1,0 +1,11 @@
+{
+  "_note": "FIXTURE DATA \u2014 invented, not real market data",
+  "items": [
+    {
+      "searchResult": {
+        "url": "https://fixture-report.example"
+      },
+      "markdown": "FIXTURE: India cold coffee market ~INR 1,200 Cr, growing 18% YoY (invented figure)."
+    }
+  ]
+}

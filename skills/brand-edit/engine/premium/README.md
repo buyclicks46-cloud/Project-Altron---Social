@@ -1,0 +1,4 @@
+Talking head Premium assets for /brand-edit > pro-edit (see skills/pro-edit/SKILL.md, "Talking head Premium").
+Adapted 2026-11-08 from the "Edit With Aasir" skill (Edit-With-Aasir---Claude-Skill-2026-06-11-09-13-41.skill, kept untouched in the skills root).
+Changed: brand comes from _brand_context.json (brand_to_remotion.py), no interview; burns/music/SFX removed; chunked Whisper dropped.
+example/make_plan_example.py: the plan builder used on the 2026-11-08 test clip (Sarvam words in, plan.json out). It shows the two guards worth keeping: big words are sized from the tracked head position so none crosses the frame edge, and an assert fails if two headlines overlap or any gap between events exceeds 1.7 s (the 1-1.5 s density rule). Its beats are hard-coded to that clip: copy and rewrite, do not reuse as is.

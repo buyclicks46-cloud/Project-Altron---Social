@@ -1,0 +1,15 @@
+{
+ "_note": "Zero-shot CLAP labels. Edit here to change the vocabulary; re-run analyze_audio.py --relabel (embeddings are kept, labels are recomputed).",
+ "types": {
+  "whoosh": "a whoosh or swoosh sound", "impact": "a heavy impact or hit", "stinger": "a cinematic stinger or boom",
+  "riser": "a rising build-up riser", "reverse": "a reverse swell sound", "ui_click": "a soft UI click or tap", "ui_pop": "a pop or bubble sound",
+  "notification": "a notification chime or ding", "bell": "a bell or chime", "shutter": "a camera shutter click", "glitch": "a digital glitch sound",
+  "keyboard": "keyboard typing", "mouse": "a mouse click", "laser": "a sci-fi laser or electronic zap", "metal": "a metallic clang or scrape",
+  "wood_tool": "hammering or wood and tool sounds", "machine": "a machine or engine sound", "ambience": "a quiet ambient atmosphere",
+  "nature": "birds, wind or nature ambience", "crowd": "a crowd cheering or talking", "voice": "a human voice speaking", "music": "a musical melody",
+  "piano": "a single piano note", "sparkle": "a sparkle or magic shimmer", "burn": "a film burn or fire crackle", "swipe": "a quick swipe or slide"},
+ "moods": {
+  "soft": "a soft gentle subtle sound", "aggressive": "a loud aggressive harsh sound", "dark": "a dark deep ominous sound", "bright": "a bright light cheerful sound",
+  "warm": "a warm friendly sound", "cinematic": "a cinematic epic sound", "playful": "a playful funny cartoon sound", "clean": "a clean modern minimal sound",
+  "gritty": "a gritty distorted rough sound", "premium": "a polished premium luxury sound"}
+}

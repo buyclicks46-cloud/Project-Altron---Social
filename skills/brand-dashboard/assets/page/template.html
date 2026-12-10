@@ -1,0 +1,148 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--FONTS-->
+<style>
+/* Layout: a wide 3D office stage with a floating glass record card over its right side, a control bar on top (clock, speed, day/night, fly-through, search), the production tracker, then the creatives gallery. Brand tokens are injected by build_dashboard.py from the client brand files (palette, fonts, logo); cards have an accent header strip. */
+/*TOKENS*/
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.5 var(--font-body); padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wrap: balance; }
+.label { font: 700 11px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.brand { display: flex; gap: 16px; align-items: center; min-width: 0; }
+.brand img { width: 100px; height: auto; border-radius: 6px; display: block; flex: none; }
+h1 { font-size: 24px; line-height: 1.1; }
+.tagline { color: var(--muted); font-size: 14px; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.glass { background: color-mix(in srgb, var(--panel) 90%, transparent); backdrop-filter: blur(8px); border: 1.5px solid var(--line); box-shadow: 0 6px 24px rgba(15, 59, 68, .12); }
+.pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 500; }
+.clock { font-weight: 700; font-variant-numeric: tabular-nums; }
+.clock i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; }
+.seg button { border: 0; background: transparent; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--red); color: var(--on-red); }
+.tbtn { border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; }
+.tbtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.demo { border: 1.5px dashed var(--line); border-radius: 12px; padding: 8px 14px; font-size: 13px; color: var(--muted); }
+.demo b { color: var(--fg); }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kpi { background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; }
+.kpi i { display: block; height: 6px; background: linear-gradient(135deg, var(--red), var(--red-2)); }
+.kpi div { padding: 10px 14px 12px; }
+.kpi b { display: block; font: 400 26px var(--font-display); font-variant-numeric: tabular-nums; }
+
+.stagewrap { position: relative; }
+.stage { position: relative; height: clamp(460px, 56vw, 660px); border-radius: 24px; overflow: hidden; border: 1.5px solid var(--line);
+  background: radial-gradient(circle at 78% 18%, var(--sun) 0 10%, transparent 10.3%), linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 62%); transition: background .6s; }
+.stage.night { --sky-a: #0a1430; --sky-b: #1d3a4d; --sun: #e6ecff; }
+#world { position: absolute; inset: 0; }
+.olabel { position: absolute; left: 0; top: 0; padding: 2px 10px; border-radius: 999px; font: 700 11px var(--font-body); letter-spacing: .04em; background: var(--ink); color: var(--paper); white-space: nowrap; will-change: transform; pointer-events: none; }
+.olabel.on { background: var(--gold); color: var(--ink); }
+.ticker { position: absolute; left: 14px; top: 14px; max-width: min(420px, 60%); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; border-radius: 14px; padding: 8px 14px; font-size: 14px; }
+.ticker .label { color: var(--red); }
+.hint { position: absolute; left: 14px; bottom: 12px; color: var(--ink); background: color-mix(in srgb, var(--paper) 88%, transparent); padding: 3px 10px; border-radius: 999px; font: 700 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
+.panel { position: absolute; top: 14px; right: 14px; width: 310px; border-radius: 22px; overflow: hidden; }
+.panel .strip { background: linear-gradient(135deg, var(--red), var(--red-2)); color: #fff; padding: 9px 18px; font: 700 11px var(--font-body); letter-spacing: .12em; text-transform: uppercase; }
+.panel .body { padding: 14px 18px 18px; }
+.panel h2 { font-size: 21px; margin-bottom: 6px; }
+.big { font: 400 46px/1.05 var(--font-display); font-variant-numeric: tabular-nums; color: var(--red); margin: 10px 0 0; }
+.big small { display: block; font: 700 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+dl { margin: 14px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; font-size: 14px; }
+dt { color: var(--muted); } dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.chip { display: inline-flex; padding: 2px 12px; border-radius: 999px; font: 700 11px var(--font-body); letter-spacing: .06em; text-transform: uppercase; background: var(--gold); color: var(--ink); }
+.chip.free { background: transparent; border: 1.5px solid var(--ok); color: var(--ok); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips button { border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 500; }
+.chips button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: var(--on-red); font-weight: 700; }
+.chips button[hidden] { display: none; }
+.search { flex: 1 1 180px; max-width: 260px; border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+
+.tracker { background: var(--panel); border: 1.5px solid var(--line); border-radius: 22px; overflow: hidden; }
+.tracker .strip { background: linear-gradient(135deg, var(--red), var(--red-2)); color: #fff; padding: 9px 18px; font: 700 11px var(--font-body); letter-spacing: .12em; text-transform: uppercase; display: flex; justify-content: space-between; }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 14px 10px 16px; }
+.step { padding: 0 10px; position: relative; }
+.step + .step::before { content: "›"; position: absolute; left: -6px; top: 4px; color: var(--muted); font-size: 22px; }
+.step b { display: block; font: 400 28px var(--font-display); font-variant-numeric: tabular-nums; }
+.step .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 8px; overflow: hidden; }
+.step .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); transition: width .6s; }
+p.nd, dd.nd { color: var(--muted); font-style: italic; }
+.big.nd { font-size: 30px; color: var(--muted); }
+.prod { padding: 6px 18px 14px; display: flex; flex-direction: column; }
+.prow { display: grid; grid-template-columns: 150px 1fr 120px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.prow:last-child { border-bottom: 0; }
+.prow b { display: block; font: 400 18px var(--font-display); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp { padding: 2px 12px; border-radius: 999px; font: 700 12px var(--font-body); border: 1.5px solid var(--line); color: var(--muted); }
+.sp.ok { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.prow .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.prow .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); }
+.summary { display: flex; flex-direction: column; gap: 2px; border: 1.5px solid var(--line); border-left: 4px solid var(--gold); border-radius: 14px; padding: 8px 16px; background: var(--panel); font-size: 14px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; padding: 14px 18px 18px; }
+.gcard { border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; min-width: 0; }
+.gcard img, .gcard .ph { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: var(--line); }
+.gcard .ph { display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.gcard .gb { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+.gcard b { font: 400 16px var(--font-display); overflow-wrap: anywhere; }
+.gcard details { font-size: 13px; color: var(--muted); } .gcard summary { cursor: pointer; color: var(--fg); }
+p.credit { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .panel { position: static; width: auto; margin-top: 12px; }
+  .stage { height: auto; display: flex; flex-direction: column; }
+  #world { position: relative; inset: auto; height: clamp(260px, 66vw, 400px); }
+  .stage .ticker { position: static; max-width: none; margin: 10px 10px 0; }
+  .hint { display: none; } .brand img { width: 84px; }
+  .prow { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (max-width: 560px) { .olabel:not(.on) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .clock i { animation: none; } .stage { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="LOGO_DATA" alt="__BRAND__ logo"><div><h1>Office view</h1><span class="tagline">__TAGLINE__</span></div></div>
+    <div class="ctrl">
+      <span class="pill glass clock"><i></i><span id="clock">--:--</span></span><span class="pill glass" id="upd">no sync yet</span>
+      <span class="seg glass" role="group" aria-label="Animation speed"><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="4" aria-pressed="false">4×</button><button type="button" data-speed="16" aria-pressed="false">16×</button></span>
+      <button type="button" class="tbtn glass" id="night" aria-pressed="false">Night</button>
+      <button type="button" class="tbtn glass" id="fly" aria-pressed="false">Fly-through</button>
+      <button type="button" class="tbtn glass" id="home">Reset view</button>
+    </div>
+  </header>
+  <div class="demo" id="datanote"><b>Reading the sync file.</b></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="stagewrap">
+    <section class="stage" id="stage" aria-label="Isometric travel agency office">
+      <div id="world"></div>
+      <div class="ticker glass"><span class="label">Needs me today</span><span id="tick">Reading the sync file…</span></div>
+      <span class="hint">Click an object · drag to turn · scroll to zoom</span>
+    </section>
+    <aside class="panel glass" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="Objects in the office"><input class="search" id="search" type="search" placeholder="Search the office" aria-label="Search the office"></div>
+
+  <div class="summary" id="summary" hidden></div>
+  <section class="tracker" aria-label="Production tracker">
+    <div class="strip"><span>Production tracker</span><span>From outputs/</span></div>
+    <div class="prod" id="prod"></div>
+  </section>
+  <section class="tracker" id="gallerywrap" aria-label="This month's creatives" hidden>
+    <div class="strip"><span>This month's creatives</span><span id="gcount"></span></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+  <p class="credit">3D credits: furniture by Kenney (CC0). People rig and walk cycles from diorama by Nehal Kanak / Sloemo01 (MIT licence).</p>
+</div>
+
+<script>/*WORLD_JS*/</script>
+<script>window.__DATA = /*DATA_JSON*/; window.__GALLERY = /*GALLERY_JSON*/; window.__SUMMARY = /*SUMMARY_JSON*/;</script>
+<script>/*PAGE_JS*/</script>
