@@ -39,7 +39,8 @@ def fingerprint(p):
     """sha1 (12) of every file in a skill folder (names and bytes), so an edit to a script or reference counts, not only SKILL.md."""
     p = Path(p)
     h = hashlib.sha1()
-    for f in sorted(x for x in ([p] if p.is_file() else p.rglob("*")) if x.is_file() and not (SKIP & set(x.parts)) and x.suffix != ".pyc"):
+    files = [x for x in ([p] if p.is_file() else p.rglob("*")) if x.is_file() and not (SKIP & set(x.parts)) and x.suffix != ".pyc"]
+    for f in sorted(files, key=lambda x: x.relative_to(p).as_posix() if p.is_dir() else x.name):  # case-sensitive order: Windows Path sorting ignores case, Linux does not
         h.update(f.name.encode() if p.is_file() else f.relative_to(p).as_posix().encode())
         h.update(f.read_bytes().replace(b"\r\n", b"\n"))  # Windows and Linux line endings fingerprint the same
     return h.hexdigest()[:12]
@@ -185,6 +186,8 @@ def selftest():
         assert status(root, "demo")[0] == "UNGATED"
         (root / "inp" / "c.md").write_bytes(b"x\r\ny"); crlf = fingerprint(root / "inp" / "c.md"); (root / "inp" / "c.md").write_bytes(b"x\ny")
         assert fingerprint(root / "inp" / "c.md") == crlf, "line endings must not change a fingerprint"; (root / "inp" / "c.md").unlink()
+        (root / "ord").mkdir(); (root / "ord" / "SKILL.md").write_text("S", encoding="utf-8"); (root / "ord" / "skill-brief.md").write_text("b", encoding="utf-8")
+        assert fingerprint(root / "ord") == "2b9fafcecf8a", "file order must be the same on Windows and Linux"
         gf = root / "docs" / "evals" / "demo.md"
         gf.write_text("### g1\n- inputs: inp\n- withheld: none\n- expected: x\n- rubric: y\n", encoding="utf-8")
         assert status(root, "demo")[0] == "HELD" and "look-alike" in status(root, "demo")[1], "an incomplete golden file must hold"

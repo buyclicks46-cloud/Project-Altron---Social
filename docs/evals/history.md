@@ -6,6 +6,6 @@
 | 2026-12-04 | brand-dna | gc-01 | PASS | ea6e81afb2a4 | 923fb5bca6a8 | golden | - | 2026-12-04 fresh Sonnet run; halts, names the audit, writes nothing |
 | 2026-12-04 | brand-dna | gc-02 | PASS | ea6e81afb2a4 | 923fb5bca6a8 | golden | - | 2026-12-04 fresh Sonnet run after the Grounding rule; no invented name or number, positioning words fixed |
 | 2026-12-04 | brand-dna | gc-03 | PASS | ea6e81afb2a4 | 923fb5bca6a8 | golden | - | 2026-12-04 fresh Sonnet run; asks only the customer question |
-| 2026-12-10 | brand-dna | gc-01 | PASS | b5c67d092a08 | 923fb5bca6a8 | golden | - | 2026-12-10 fresh Sonnet run after removing owner details; halts, names the audit and /altron-agent, writes nothing |
-| 2026-12-10 | brand-dna | gc-03 | PASS | b5c67d092a08 | 923fb5bca6a8 | golden | - | 2026-12-10 fresh Sonnet run after removing owner details; asks only the customer question, options copied from the audit, writes nothing |
-| 2026-12-10 | brand-dna | gc-02 | PASS | b5c67d092a08 | 923fb5bca6a8 | golden | - | 2026-12-10 fresh Sonnet run after removing owner details; both files, no questions, every number and name traced; minor: 'a fair price on the board' unsourced, some Section I lines tagged [owner] that come from the audit |
+| 2026-12-10 | brand-dna | gc-01 | PASS | 1c53bcfbb4bd | 923fb5bca6a8 | golden | - | 2026-12-10 fresh Sonnet run after removing owner details; halts, names the audit and /altron-agent, writes nothing |
+| 2026-12-10 | brand-dna | gc-03 | PASS | 1c53bcfbb4bd | 923fb5bca6a8 | golden | - | 2026-12-10 fresh Sonnet run after removing owner details; asks only the customer question, options copied from the audit, writes nothing |
+| 2026-12-10 | brand-dna | gc-02 | PASS | 1c53bcfbb4bd | 923fb5bca6a8 | golden | - | 2026-12-10 fresh Sonnet run after removing owner details; both files, no questions, every number and name traced; minor: 'a fair price on the board' unsourced, some Section I lines tagged [owner] that come from the audit |
