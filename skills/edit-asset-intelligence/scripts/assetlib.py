@@ -6,7 +6,7 @@ CFG = json.loads((_CFG_DIR / "edit_config.json").read_text(encoding="utf-8"))
 def _resolve(v):  # config paths: "~/..." = home folder, relative = from this skill folder; venv pythons follow the OS
     if not v: return v
     if os.name != "nt": v = v.replace("Scripts/python.exe", "bin/python")
-    return str((_CFG_DIR / Path(v).expanduser()).resolve())
+    return os.path.abspath(_CFG_DIR / Path(v).expanduser())  # abspath, not resolve: resolve follows a Linux venv's python symlink out of the venv
 for _k in ("library", "reserve_root", "downloads_inbox", "intake_root", "vision_python", "vision_hf_home", "sfx_python", "produce_python", "font_primary_script"):
     CFG[_k] = _resolve(CFG.get(_k, ""))
 CFG["asset_roots"] = [_resolve(p) for p in CFG["asset_roots"]]
