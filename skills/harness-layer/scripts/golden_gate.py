@@ -41,7 +41,7 @@ def fingerprint(p):
     h = hashlib.sha1()
     for f in sorted(x for x in ([p] if p.is_file() else p.rglob("*")) if x.is_file() and not (SKIP & set(x.parts)) and x.suffix != ".pyc"):
         h.update(f.name.encode() if p.is_file() else f.relative_to(p).as_posix().encode())
-        h.update(f.read_bytes())
+        h.update(f.read_bytes().replace(b"\r\n", b"\n"))  # Windows and Linux line endings fingerprint the same
     return h.hexdigest()[:12]
 
 
@@ -183,6 +183,8 @@ def selftest():
         (root / "inp" / "a.md").write_text("A", encoding="utf-8")
         (root / "inp" / "b.md").write_text("B", encoding="utf-8")
         assert status(root, "demo")[0] == "UNGATED"
+        (root / "inp" / "c.md").write_bytes(b"x\r\ny"); crlf = fingerprint(root / "inp" / "c.md"); (root / "inp" / "c.md").write_bytes(b"x\ny")
+        assert fingerprint(root / "inp" / "c.md") == crlf, "line endings must not change a fingerprint"; (root / "inp" / "c.md").unlink()
         gf = root / "docs" / "evals" / "demo.md"
         gf.write_text("### g1\n- inputs: inp\n- withheld: none\n- expected: x\n- rubric: y\n", encoding="utf-8")
         assert status(root, "demo")[0] == "HELD" and "look-alike" in status(root, "demo")[1], "an incomplete golden file must hold"
