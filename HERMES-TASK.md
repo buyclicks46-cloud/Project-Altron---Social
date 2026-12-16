@@ -61,7 +61,7 @@ Versions were read from the author's PC on 2026-12-10. Match them where you can.
 | ffmpeg + ffprobe | 9.0.1 | 20+ skills: every render, edit, sound and check step | `ffmpeg -version` |
 | uv | 0.12.12 | builds the Python setups; brand-edit, brand-sound-effect, harness-layer, routine-runner | `uv --version` |
 | Node.js + npm/npx | 26.0.0 | brand-edit (Remotion, hyperframes), brand-dashboard | `node --version` |
-| yt-dlp | 2026.10.26 or newer | fastlane, video-style, content-strategy, scrape-provider | `yt-dlp --version` |
+| yt-dlp | 2026.12.12 or newer | fastlane, video-style, content-strategy, scrape-provider | `yt-dlp --version` |
 | git | any | cloning this repo and the repos in 3D | `git --version` |
 | Composio CLI | latest | ig-fb-publish backup route, harness-layer | `composio --version` |
 | Playwright Chromium | latest | brand-visual, brand-dashboard, brand-edit | `npx playwright install chromium` |
