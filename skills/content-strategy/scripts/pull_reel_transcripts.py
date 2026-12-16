@@ -72,7 +72,8 @@ def run_once(token, inp, cap):
     items = items if isinstance(items, list) else items.get("data", items.get("items", []))
     meta = {"run_id": run["id"], "date": datetime.date.today().isoformat(), "status": run["status"],
             "usage_usd": run.get("usageTotalUsd")}
-    gw.cache_put(WS, ck, json.dumps({"meta": meta, "items": items}, ensure_ascii=False).encode())
+    if not hit_allowance(items):  # a limit-cut result must not be reused: a retry with a new key would get it back
+        gw.cache_put(WS, ck, json.dumps({"meta": meta, "items": items}, ensure_ascii=False).encode())
     return meta, items
 
 
