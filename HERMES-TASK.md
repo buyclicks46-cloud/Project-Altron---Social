@@ -79,7 +79,7 @@ The main Python has no setup: `python -m pip install -r requirements/requirement
 | `~/.claude-video-skills-data/ocr-venv` | `requirements-ocr.txt` | content-qa-gate, harness-layer, routine-runner, product-shoot, fastlane |
 | `~/.claude-video-skills-data/demucs-venv` | `requirements-demucs.txt` | video-style, edit-asset-intelligence |
 | `~/.claude-vision-data/venv` | `requirements-vision.txt` | brand-visual, edit-asset-intelligence, brand-sound-effect |
-| `~/.claude-video-skills-data/earshot/.venv` (inside the earshot repo, 3D) | `requirements-earshot.txt` (its line `-e git+...earshot` means earshot itself: run `uv pip install -e .` inside the repo instead) | brand-sound-effect, video-style |
+| `~/.claude-video-skills-data/earshot/.venv` (inside the earshot repo, 3D) | `requirements-earshot.txt` (its line `-e git+...earshot` means earshot itself: run `uv pip install -e ".[listen]"` inside the repo instead) | brand-sound-effect, video-style |
 
 ### 3C. AI models
 They download themselves on first use. Fetch them now only if the user says so (about 5 GB in total).
