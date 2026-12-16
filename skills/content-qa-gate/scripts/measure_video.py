@@ -77,7 +77,8 @@ def sheets(v, out, stem, dur):
         cmd = ["ffmpeg", "-v", "error", "-y"]
         for t in times:
             cmd += ["-ss", f"{max(0, t):.2f}", "-i", str(v)]
-        g = "".join(f"[{i}:v]trim=end_frame=1,scale=360:-2,drawtext=text='{t:.1f}s':x=8:y=8:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6[v{i}];" for i, t in enumerate(times))
+        font = "fontfile='C\\:/Windows/Fonts/arial.ttf':" if sys.platform == "win32" else ""  # Windows ffmpeg has no fontconfig file
+        g = "".join(f"[{i}:v]trim=end_frame=1,scale=360:-2,drawtext={font}text='{t:.1f}s':x=8:y=8:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6[v{i}];" for i, t in enumerate(times))
         rows = [list(range(i, min(i + cols, len(times)))) for i in range(0, len(times), cols)]
         for r, idx in enumerate(rows):
             while len(idx) < cols and len(rows) > 1:  # pad the last row so rows stack
