@@ -25,7 +25,7 @@
 > *"Paste the {k} reel links to repurpose, one per line, each with the kind of reel you want it made as and its music (the reel's own music unless you paste another reel's link, or say no music):*
 > *`https://www.instagram.com/reel/… — Talking head`*
 >
-> *Real (someone films): **Brand footage** · **Talking head** · **Talking head Premium***
+> *Real (someone films): **Brand footage** · **Talking head***
 > *Render (made by computer, nobody films): **Code** · **Code + AI scenes** · **Full AI video** · **AI presenter***"
 
 - Exactly k links, each with one kind. Fewer links: ask for the rest once; still short, the missing ones become own reels (say so). A link with no kind: ask for it.
@@ -40,10 +40,10 @@
 
 > *"Of your {N − k} own reels, how many are each kind? They must add up to {N − k}.*
 >
-> *Real (someone films): **Brand footage** · **Talking head** · **Talking head Premium***
+> *Real (someone films): **Brand footage** · **Talking head***
 > *Render (made by computer, nobody films): **Code** · **Code + AI scenes** · **Full AI video** · **AI presenter***"
 
-**What a kind is stored as** *(two main kinds, owner 2026-12-03; people see only the names)*: Brand footage = `brand-video-footage` · Talking head and Talking head Premium = `talking-head-footage` (Premium + `talking_look: premium`) · Code, Code + AI scenes, Full AI video = `brand-video-render` + `reel_build` `code`, `code_ai`, `ai_footage` · AI presenter = `talking-head-render`. 3D is not offered.
+**What a kind is stored as** *(two main kinds, owner 2026-12-03; people see only the names)*: Brand footage = `brand-video-footage` · Talking head = `talking-head-footage` (one kind since 2026-12-16: text behind the speaker is a per-line look from the video style, not a choice here) · Code, Code + AI scenes, Full AI video = `brand-video-render` + `reel_build` `code`, `code_ai`, `ai_footage` · AI presenter = `talking-head-render`. 3D is not offered.
 
 - The numbers must sum to the own-reel count. If they do not, say so and ask again. Never invent the split.
 - The locked split for the month = this split + the repurpose links' kinds; it sums to N.

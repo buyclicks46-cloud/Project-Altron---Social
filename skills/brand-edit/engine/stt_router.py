@@ -9,8 +9,10 @@ so the callers do not change shape. Settings live in the client's _system/provid
 Language: --lang wins; "auto" uses default_language, else the voice section's language, else English (with a notice:
 auto-detection mislabels Tamil-English speech as English, so the client's speech language is declared, not detected).
 Keys come from eligoo_secrets (never printed). Sarvam gives text per clip, not per word, so its word times are spread
-over each speech window in proportion to word length: sync is per clip, not per word (timing: "proportional").
-shortcut: Sarvam's sync API caps a clip at 30 s; longer audio is cut at silences into <= 28 s pieces. Use their batch API if a 10 min clip is ever needed.
+over each speech window in proportion to word length (timing: "proportional"). So the audio is cut at every short pause and each
+phrase is sent by itself: a word can then only drift inside its own phrase (measured on one 30 s Tamil reel: mean error 0.14 s, worst 0.72 s;
+with long windows 0.46 s and 1.15 s). The threshold is set from the recording's own volume.
+shortcut: one Sarvam call per phrase (about 15-20 a minute, same seconds billed). Use their batch API if a 10 min clip is ever needed.
 """
 import json
 import os
@@ -44,6 +46,7 @@ DEFAULTS = {"english": "openai", "english_model": "whisper-1", "local_model": "s
 SARVAM_LANGS = {"hi", "bn", "ta", "te", "kn", "ml", "mr", "gu", "pa", "od"}  # Indian languages Sarvam covers
 SARVAM_API = os.environ.get("SARVAM_STT_URL", "https://api.sarvam.ai/speech-to-text")  # env override is for tests
 MAX_CLIP_S = 28.0
+MIN_PIECE_S = 0.5  # shorter bits of speech join the phrase next to them: the engine returns nothing useful for them
 
 
 def settings(ws):
@@ -123,6 +126,22 @@ def split_plan(duration, silences, max_s=MAX_CLIP_S):
     return out
 
 
+def speech_pieces(duration, silences, max_s=MAX_CLIP_S):
+    """[(start, end), ...] one per phrase: the speech between pauses, so spread word times never cross a pause."""
+    spans, t = [], 0.0
+    for a, b in list(silences) + [(duration, duration)]:
+        if a - t > 0.05:
+            spans.append([t, min(a, duration)])
+        t = b
+    out = []
+    for s in spans:
+        if out and min(s[1] - s[0], out[-1][1] - out[-1][0]) < MIN_PIECE_S and s[0] - out[-1][1] < 0.45 and s[1] - out[-1][0] <= max_s:
+            out[-1][1] = s[1]
+        else:
+            out.append(s)
+    return [(a + x, a + y) for a, b in out for x, y in split_plan(b - a, [], max_s)] or [(0.0, duration)]
+
+
 def spread_words(text, start, end):
     """Words with times spread over [start, end] in proportion to word length."""
     words = text.split()
@@ -140,7 +159,14 @@ def _ffprobe_duration(path):
     return float(r.stdout.strip())
 
 
-def _silences(path, noise="-35dB", d=0.3):
+def _pause_level(path):
+    """Silence threshold for this recording: 10 dB under its mean volume."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True)
+    m = re.search(r"mean_volume: (-?[\d.]+)", r.stderr)
+    return f"{float(m.group(1)) - 10:.1f}dB" if m else "-30dB"
+
+
+def _silences(path, noise="-30dB", d=0.2):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", f"silencedetect=noise={noise}:d={d}", "-f", "null", "-"], capture_output=True, text=True)
     st = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r.stderr)]
     en = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r.stderr)]
@@ -179,11 +205,12 @@ class _Sarvam:
             wav = Path(t) / "a.wav"  # ASCII path, 16 kHz mono: curl on Windows chokes on non-ASCII paths
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vn", "-ac", "1", "-ar", "16000", str(wav)], check=True)
             dur = _ffprobe_duration(wav)
-            pieces = split_plan(dur, _silences(wav)) if dur > MAX_CLIP_S else [(0.0, dur)]
+            pieces = speech_pieces(dur, _silences(wav, _pause_level(wav)))
             texts, words = [], []
             for a, b in pieces:
                 part = Path(t) / f"p_{int(a * 1000)}.wav"
-                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(wav), str(part)], check=True)
+                lead = max(0.0, a - 0.08)  # a little of the pause on both sides, so first and last sounds are not clipped
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{lead:.3f}", "-t", f"{min(dur, b + 0.08) - lead:.3f}", "-i", str(wav), str(part)], check=True)
                 txt = self._clip(part).strip()
                 texts.append(txt)
                 words += spread_words(txt, a, b)
@@ -247,6 +274,10 @@ def _selftest():
     assert all(b - a <= 28.0 + 1e-6 for a, b in p) and p[0][0] == 0.0 and p[-1][1] == 70.0
     assert all(p[i][1] == p[i + 1][0] for i in range(len(p) - 1)), "no gaps between pieces"
     assert split_plan(10.0, []) == [(0.0, 10.0)] and split_plan(60.0, []) == [(0.0, 28.0), (28.0, 56.0), (56.0, 60.0)]
+    # one piece per phrase: never across a pause; tiny bits join a neighbour; long unbroken speech stays under the cap
+    assert speech_pieces(10.0, [(0.0, 1.0), (3.0, 3.5), (6.0, 6.6)]) == [(1.0, 3.0), (3.5, 6.0), (6.6, 10.0)]
+    assert speech_pieces(5.0, [(2.0, 2.3), (2.6, 3.0)]) == [(0.0, 2.6), (3.0, 5.0)], "a 0.3 s bit joins the phrase before it"
+    assert speech_pieces(5.0, []) == [(0.0, 5.0)] and all(b - a <= 28.0 for a, b in speech_pieces(70.0, []))
     # collapsed words (start == end) are spread up to the next real word; good words are left alone
     ws = [{"word": "Are", "start": 0.0, "end": 0.7}, {"word": "you", "start": 0.7, "end": 2.2}, {"word": "planning", "start": 2.2, "end": 2.2},
           {"word": "to", "start": 2.2, "end": 2.2}, {"word": "go", "start": 2.2, "end": 2.2}, {"word": "honeymoon", "start": 3.0, "end": 3.5}]

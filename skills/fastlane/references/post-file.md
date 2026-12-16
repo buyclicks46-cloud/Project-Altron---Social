@@ -12,7 +12,7 @@
  "hook": "", "body": "", "cta": "",
  "slides": [{"n": 1, "headline": "", "body": ""}],
  "script_beats": {"hook": "", "context": "", "escalation": "", "turn": "", "resolution": ""},
- "reel_mode": "brand-video-render", "reel_build": "code", "talking_look": "", "filming_note": "", "voice": {"language": "", "who": ""},
+ "reel_mode": "brand-video-render", "reel_build": "code", "filming_note": "", "voice": {"language": "", "who": ""},
  "style_from": "brand | source | reel", "style_reel": "", "style_map": "",
  "caption": "", "hashtags": [], "engagement_mechanic": "", "scheduled_date": null,
  "qa_gate": {"result": "PASS", "score": 0}}

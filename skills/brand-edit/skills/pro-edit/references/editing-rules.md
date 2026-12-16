@@ -23,8 +23,8 @@
 ## Assets
 - Real screenshots, recordings, supplied assets only. Request missing assets instead of inventing.
 
-## Premium talking head (Talking head Premium only)
-Overrides Pacing and Motion above for this path. Source: Edit With Aasir's approved edits + his learnings.
+## Premium talking head (beats with text behind the speaker)
+Overrides Pacing and Motion above for reels rendered with the Remotion premium template. Source: Edit With Aasir's approved edits + his learnings.
 - **Two voices per beat**: one big impact word in the brand accent + at most one small supporting word. One accent word per beat. One accent colour + one supporting colour; multi-colour gradients looked cheap.
 - **Behind the speaker, head-anchored** (`anchor: "head"`): hair may touch the word's bottom edge, but the head must never hide most of a word or number, and text never covers the face.
 - **Density**: a new event every 1-1.5 s; every pause gets a beat, card or sparkle. Calm and sparse read flat. Motion glides (rise, word reveals); no shake or glitch in smooth mode.

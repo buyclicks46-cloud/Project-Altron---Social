@@ -28,7 +28,7 @@ From **content-strategy**:
 - Engagement Mechanics (Auto-DM trigger, save-first, etc.)
 - **Calendar Architecture** — posting days and format mix per day (e.g. Mon Reel / Wed Reel / Fri Carousel)
 - **Posts per week + format mix** — derive R, C, P, S counts for the month from this
-- **Reel kinds (locked)** and **Reel modes (locked)** — from Format Lock: the kinds (Real: Brand footage, Talking head, Talking head Premium; Render: Code, Code + AI scenes, Full AI video, AI presenter) and the same split under the stored names brand-video-render · brand-video-footage · talking-head-render · talking-head-footage (an older strategy has only the second line, or says 1.1, 1.2, 2.1, 2.2 = brand-video-render, brand-video-footage, talking-head-footage, talking-head-footage), summing to R; each Reel visual format tag names its kind
+- **Reel kinds (locked)** and **Reel modes (locked)** — from Format Lock: the kinds (Real: Brand footage, Talking head (an older strategy's Talking head Premium counts as Talking head); Render: Code, Code + AI scenes, Full AI video, AI presenter) and the same split under the stored names brand-video-render · brand-video-footage · talking-head-render · talking-head-footage (an older strategy has only the second line, or says 1.1, 1.2, 2.1, 2.2 = brand-video-render, brand-video-footage, talking-head-footage, talking-head-footage), summing to R; each Reel visual format tag names its kind
 - Funnel Phasing (awareness only, full funnel, etc.)
 - Content Constraints (all non-negotiable production rules)
 - Content Gaps (the 3 ownable angles to build content from)

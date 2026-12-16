@@ -7,7 +7,8 @@ python reel_modes.py  -> self-test · python reel_modes.py menu  -> the menu to 
 python reel_modes.py groups <client folder> [--sorted]  -> the four style groups: how many example videos each has and what to tell the user
 
 Two layers: MAIN + TYPES are what people see and pick; MODES are the stored names scripts and files use. A picked type is stored as
-`reel_mode` plus, where it has one, `reel_build` (code | code_ai | ai_footage) or `talking_look` (premium). 3D was removed as a
+`reel_mode` plus, where it has one, `reel_build` (code | code_ai | ai_footage). Talking head and Talking head Premium are one kind since
+2026-12-16 (owner): text behind the speaker is a per-beat look the video style offers; an old `talking_look: premium` reads as Talking head. 3D was removed as a
 choice on 2026-12-03 (no reference reel was 3D); an old post that says 3d is read as code, the engine that built it."""
 
 import json
@@ -34,9 +35,7 @@ TYPES = {   # the order shown; "fields" is what the pick writes into the post
     "brand-footage": {"main": "real", "name": "Brand footage", "fields": {"reel_mode": "brand-video-footage"},
                       "line": "Your own clips with a voiceover; nobody talks to the camera."},
     "talking-head": {"main": "real", "name": "Talking head", "fields": {"reel_mode": "talking-head-footage"},
-                     "line": "A person talks to the camera, full screen or split screen, chosen shot by shot."},
-    "talking-head-premium": {"main": "real", "name": "Talking head Premium", "fields": {"reel_mode": "talking-head-footage", "talking_look": "premium"},
-                             "line": "The same, with big words behind the speaker and smoother camera moves."},
+                     "line": "A person talks to the camera; each line gets its own look from your video style: full screen, split screen, big words behind the speaker or a full-screen picture."},
     "code": {"main": "render", "name": "Code", "fields": {"reel_mode": "brand-video-render", "reel_build": "code"},
              "line": "Brand cards, real pages, photos, clips and the mascot's poses, animated. The usual choice."},
     "code-ai": {"main": "render", "name": "Code + AI scenes", "fields": {"reel_mode": "brand-video-render", "reel_build": "code_ai"},
@@ -54,7 +53,7 @@ GROUPS = {
                       "send": "videos cut from real clips of a place, product or people, with a voiceover and nobody talking to the camera"},
     "code": {"name": "Code", "modes": ("brand-video-render",), "types": ("code", "code-ai"),
              "send": "videos made of cards, screens, photos, text or a mascot, with nobody on camera"},
-    "talking": {"name": "Talking", "modes": ("talking-head-footage", "talking-head-render"), "types": ("talking-head", "talking-head-premium", "ai-presenter"),
+    "talking": {"name": "Talking", "modes": ("talking-head-footage", "talking-head-render"), "types": ("talking-head", "ai-presenter"),
                 "send": "videos where a person talks to the camera, filmed or AI-made, full screen or split screen"},
     "full-ai": {"name": "Full AI", "modes": (), "types": ("ai-video",), "send": None},
 }
@@ -110,13 +109,12 @@ def norm_build(b):
 
 
 def type_of(m, build=None, look=None):
-    """The menu type of a post. None when there is no mode, or a brand-video-render post has no reel_build yet (never guessed)."""
+    """The menu type of a post. None when there is no mode, or a brand-video-render post has no reel_build yet (never guessed).
+    `look` is ignored: an old talking_look 'premium' is plain Talking head since 2026-12-16."""
     m = norm(m)
     want = {"reel_mode": m}
     if m == "brand-video-render":
         want["reel_build"] = norm_build(build)
-    elif m == "talking-head-footage" and str(look or "").lower() == "premium":
-        want["talking_look"] = "premium"
     return next((k for k, t in TYPES.items() if t["fields"] == want), None)
 
 
@@ -207,7 +205,7 @@ def _selftest():
     assert all(type_of(*[t["fields"].get(f) for f in ("reel_mode", "reel_build", "talking_look")]) == k for k, t in TYPES.items())
     assert {t["fields"]["reel_mode"] for t in TYPES.values()} == set(MODES) and all((t["main"] == "render") == MODES[t["fields"]["reel_mode"]]["rendered"] for t in TYPES.values())
     assert [norm_build(x) for x in ("option 2: built in code (presenter_reel.py)", "code (borrowed look)", "code_ai", "3d", "option 1", None)] == ["code", "code", "code_ai", "code", "ai_footage", None]
-    assert label("1.1", "code") == "Render · Code" and label("2.1") == "Real · Talking head" and label("2.2", None, "premium") == "Real · Talking head Premium"
+    assert label("1.1", "code") == "Render · Code" and label("2.1") == "Real · Talking head" and label("2.2", None, "premium") == "Real · Talking head" and "Premium" not in menu()
     assert label("brand-video-render") == "Render · kind not chosen yet" and label(None) == "—" and "3D" not in menu()
     rows = {"01": {"mode": "2.1"}, "02": {"mode": "talking-head-render"}, "03": {"mode": "1.1", "build": "code_ai"}, "04": {"mode": "1.1"}, "05": {"mode": "1.1", "build": "ai_footage"},
             "06": {"mode": "1.1", "build": "3d"}, "07": {"mode": "1.2"}, "08": {"mode": "1.2", "why": "duplicate of 07"}, "09": {}}

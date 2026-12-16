@@ -81,7 +81,7 @@
 
 {Omit this section when no repurpose links were pasted.} *Pasted by the owner on {date}. Content structure only; the editing look comes from the brand's approved video style. `/content-writer` writes each one in the brand's voice on its framework.*
 
-**rp-01** · {link} · @{handle} · Kind: {Real · … or Render · …} (`{reel_mode}`{, `reel_build` or `talking_look`})
+**rp-01** · {link} · @{handle} · Kind: {Real · … or Render · …} (`{reel_mode}`{, `reel_build`})
 - Extracted framework: **{your name for it}** (from transcript / from on-screen text only)
 
   | Beat | Time | What it does | Line (verbatim) | On-screen text |
@@ -111,7 +111,7 @@
 | **Total** | {N} |
 
 {Omit this block when Reels = 0.}
-**Reel kinds (locked):** Real: Brand footage {n} · Talking head {n} · Talking head Premium {n} | Render: Code {n} · Code + AI scenes {n} · Full AI video {n} · AI presenter {n} — total {N}
+**Reel kinds (locked):** Real: Brand footage {n} · Talking head {n} | Render: Code {n} · Code + AI scenes {n} · Full AI video {n} · AI presenter {n} — total {N}
 **Reel modes (locked):** brand-video-render {n} · brand-video-footage {n} · talking-head-render {n} · talking-head-footage {n} — total {N} *(the same split under the stored names; scripts read this line, keep both in step)*
 *The Real kinds need footage from the client; the Render kinds need none. Every reel gets a motion-graphics layer in post.*
 **Own vs repurposed (locked):** {N − k} own · {k} repurposed (rp-01…rp-{k}, see Repurpose Sources; their kinds are inside the split above).

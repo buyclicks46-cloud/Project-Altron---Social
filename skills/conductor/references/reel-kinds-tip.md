@@ -8,7 +8,7 @@
 |---|---|---|
 | **Brand footage** | Brand footage | 4 or more |
 | **Code** | Code, Code + AI scenes | 4 or more |
-| **Talking** | Talking head, Talking head Premium, AI presenter (one set teaches all three, filmed or AI-made) | 4 or more |
+| **Talking** | Talking head, AI presenter (one set teaches both, filmed or AI-made) | 4 or more |
 | **Full AI** | Full AI video | none: it follows the storyboard step's built-in guides |
 
 ## Why two

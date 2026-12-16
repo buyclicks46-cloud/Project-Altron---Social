@@ -49,6 +49,19 @@ MODE_KINDS = {   # reel modes v2 (2026-11-23): split or full screen is a per-bea
 }
 
 
+# Built-in scene types: offered in their modes whether or not the brand's video style learned them (owner, 2026-12-16).
+# A style that learned its own type with the same id wins (measured timings, example shots).
+BUILT_IN = {"text-behind-speaker": {"id": "text-behind-speaker", "name": "Big words behind the speaker", "built_in": True,
+                                    "fits_modes": ["talking-head-footage", "talking-head-render"],
+                                    "use_when": "a hook, a key word or a number the speaker says; one impact word per beat",
+                                    "build_with": "Remotion premium template (pro-edit 'Text behind the speaker')"}}
+
+
+def scene_types(style):
+    """The style's scene types by id, plus the built-in ones it does not have."""
+    return {**BUILT_IN, **{t["id"]: t for t in style.get("scene_types", [])}}
+
+
 def _mode(m):
     """Any stored mode (old number or new name) -> the new name; an unknown one -> None (never crashes on an old log line)."""
     try:
@@ -218,7 +231,7 @@ def rel(target, page_dir):
 
 def problems(plan, style, lib, world=None):
     world = world or {}
-    types = {t["id"]: t for t in style.get("scene_types", [])}
+    types = scene_types(style)
     rules = {r["n"] for r in style.get("rules", [])}
     mode = RM.norm(plan.get("reel_mode"))
     # owner, 2026-11-20: each reel mode shows examples from its own group's reels (or what that mode borrows when thin), so a
@@ -370,7 +383,7 @@ def main():
             clip_src = prev if prev.exists() else clip
         else:
             clip_src = clip
-    types = {t["id"]: t for t in style.get("scene_types", [])}
+    types = scene_types(style)
     total = max(b["end"] for b in plan["beats"])
     e = html.escape
     n_reels = len(style.get("sources", [])) or (style.get("pacing") or {}).get("reels")
@@ -431,5 +444,17 @@ def main():
     print(f"{len(plan['beats'])} beats -> {out}")
 
 
+def _selftest():
+    """Built-in text-behind-speaker: allowed in talking modes with no learned type, refused elsewhere; a learned type wins."""
+    beat = lambda st: {"n": 1, "start": 0, "end": 2, "script": "x", "options": [{"key": "A", "kind": "aroll", "title": "t"},
+            {"key": "B", "kind": "overlay", "title": "t", "scene_type": st}, {"key": "C", "kind": "overlay", "title": "t", "scene_type": st}]}
+    empty = {"scene_types": [], "rules": []}
+    assert problems({"reel_mode": "talking-head-footage", "beats": [beat("text-behind-speaker")]}, empty, set()) == []
+    assert any("does not fit" in x for x in problems({"reel_mode": "brand-video-render", "beats": [beat("text-behind-speaker")]}, empty, set()))
+    assert any("not in video_style" in x for x in problems({"reel_mode": "talking-head-footage", "beats": [beat("nope")]}, empty, set()))
+    assert scene_types({"scene_types": [{"id": "text-behind-speaker", "name": "Learned"}]})["text-behind-speaker"]["name"] == "Learned"
+    print("plan_page selftest OK")
+
+
 if __name__ == "__main__":
-    main()
+    _selftest() if sys.argv[1:] == ["--selftest"] else main()

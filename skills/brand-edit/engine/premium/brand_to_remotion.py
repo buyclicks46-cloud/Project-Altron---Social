@@ -1,4 +1,4 @@
-"""Brand -> Remotion template brand.json (Talking head Premium). No interview: the brand is already on file.
+"""Brand -> Remotion template brand.json (Talking head, text behind the speaker). No interview: the brand is already on file.
 
 Usage: python brand_to_remotion.py --context <_brand_context.json> --out <work>/src/brand.json
          [--impact FONT --sans FONT --script FONT --serif FONT] [--secondary #FFFFFF] [--no-glow]
