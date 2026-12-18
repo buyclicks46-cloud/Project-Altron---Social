@@ -119,7 +119,7 @@ def derive_tokens(colors, theme="auto"):
         t = {"bg": bg, "panel": panel, "panel-2": mix(bg, fg, 0.05), "line": mix(bg, fg, 0.17), "fg": fg,
              "muted": ensure(mix(fg, bg, 0.4), bg, 4.8, fg), "accent": accent,
              "on-accent": WHITE if contrast(WHITE, accent) >= 4.5 else (16, 16, 16),
-             "ok": ensure((31, 122, 77), bg, 4.5, BLACK), "warn": ensure(second if lum(second) < 0.5 else (176, 118, 0), bg, 4.5, BLACK),
+             "ok": ensure((31, 122, 77), bg, 4.5, BLACK), "warn": ensure(second if lum(second) < 0.5 and sat(second) > 0.35 else (176, 118, 0), bg, 4.5, BLACK),  # a near-black complement is not a warning colour
              "info": ensure((47, 95, 179), bg, 4.5, BLACK)}
     else:
         base = by_role.get("deep_foundation") or by_role.get("shade") or dark

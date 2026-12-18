@@ -235,7 +235,9 @@ class _GatedOpenAI:
                 return 200, b"ok"
             except Exception as e:  # openai.APIStatusError has status_code; connection errors have none
                 return getattr(e, "status_code", 0), str(e).encode()[:300]
-        code, body = gw.paid(self.ws, "stt_router/openai", "openai", kw.get("model", "whisper-1"), "stt", one, use_cache=False)
+        f = getattr(kw.get("file"), "name", None)   # the open audio file: its length prices the call
+        code, body = gw.paid(self.ws, "stt_router/openai", "openai", kw.get("model", "whisper-1"), "stt", one, use_cache=False,
+                             input_files=(f,) if isinstance(f, str) and Path(f).is_file() else ())
         if code != 200:
             raise RuntimeError(f"OpenAI transcription failed: http {code}: {body.decode('utf-8', 'replace')[:200]}")
         return out["r"]

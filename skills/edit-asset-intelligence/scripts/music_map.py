@@ -160,7 +160,7 @@ def apify(ws, actor, inp, cap):
         if c == 200:
             d = json.loads(raw)["data"]; left = (d["limits"].get("maxMonthlyUsageUsd") or 0) - (d["current"].get("monthlyUsageUsd") or 0)
             if left < cap: print(f"{name}: USD {left:.2f} left this month, skipped"); continue
-        code, raw = gw.paid(ws, "music_map/apify", "apify", actor, "scrape", lambda: gw.http("POST", f"{api}/acts/{actor}/runs?maxTotalChargeUsd={cap}", hdr, body, 120), request=body, cost=cap, use_cache=False)
+        code, raw = gw.paid(ws, "music_map/apify", "apify", actor, "scrape", lambda: gw.http("POST", f"{api}/acts/{actor}/runs?maxTotalChargeUsd={cap}", hdr, body, 120), request=body, use_cache=False)
         if code in (401, 402, 403, 429): print(f"{name}: HTTP {code}, trying the next account"); continue
         if code >= 400 or not code: sys.exit(f"music_map: Apify HTTP {code}: {raw[:200]}")
         rid = json.loads(raw)["data"]["id"]
@@ -168,6 +168,7 @@ def apify(ws, actor, inp, cap):
             r = json.loads(gw.retry(lambda: gw.http("GET", f"{api}/actor-runs/{rid}", hdr))[1])["data"]
             return None if r["status"] in ("READY", "RUNNING") else r
         run = gw.wait_until(poll, 600, 10, rid)       # ABORTED at the money cap is normal: the rows found so far are in the dataset
+        gw.log_cost(ws, "music_map/apify", "apify", actor, "scrape", run.get("usageTotalUsd"), f"run {rid} {run['status']}")
         items = json.loads(gw.retry(lambda: gw.http("GET", f"{api}/datasets/{run['defaultDatasetId']}/items?clean=true", hdr))[1])
         print(f"{len(items)} row(s), USD {run.get('usageTotalUsd')} ({run['status']}, {name})"); return items
     sys.exit("music_map: no Apify account could run it (key missing, or out of credit)")

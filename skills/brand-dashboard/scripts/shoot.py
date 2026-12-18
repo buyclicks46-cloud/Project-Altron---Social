@@ -2,7 +2,7 @@
 
     python shoot.py <dashboard.html> <out_dir>
 
-Writes desktop-day.png, desktop-select.png, desktop-night.png, phone.png. Exits 1 on any console error (blocked font loads are ignored)
+Writes overview.png (the 2D default view, full page) and overview-dark.png (the other look), then opens the 3D office tab for desktop-day.png, desktop-select.png, desktop-night.png, phone.png. Exits 1 on any console error (blocked font loads are ignored)
 or horizontal overflow. Uses Chromium with the software WebGL renderer; PLAYWRIGHT_BROWSERS_PATH defaults to the SEO data folder.
 """
 import json
@@ -27,9 +27,16 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1280, "height": 1000})
     watch(pg)
     pg.goto(url)
+    pg.wait_for_timeout(1200)
+    pg.screenshot(path=str(out / "overview.png"), full_page=True)
+    report["desktop_scroll_width"] = pg.evaluate("document.documentElement.scrollWidth")
+    pg.click("#theme")
+    pg.wait_for_timeout(500)
+    pg.screenshot(path=str(out / "overview-dark.png"), full_page=True)
+    pg.click("#theme")
+    pg.click("[data-view=office]")
     pg.wait_for_timeout(2500)
     pg.screenshot(path=str(out / "desktop-day.png"))
-    report["desktop_scroll_width"] = pg.evaluate("document.documentElement.scrollWidth")
     chip = pg.locator("#chips button[data-id=gauge]")
     if chip.count():
         chip.click()

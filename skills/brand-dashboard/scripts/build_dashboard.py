@@ -103,24 +103,41 @@ def scene_palette(ctx, ws):
     return {k: hex_of(v) for k, v in out.items()}
 
 
+def highlight(role, cols, accent):
+    """The second highlight colour (chips, the OK bar, the 3D sun): a real colour from the palette, never a near-black or near-white.
+    The complement wins when it is a colour; else the tint, else a lighter accent."""
+    import colorsys
+    sat = lambda c: colorsys.rgb_to_hsv(*(v / 255 for v in c))[1]
+    usable = lambda c: c and sat(c) > 0.3 and 0.12 < brand_theme.lum(c) < 0.85
+    for c in (role.get("complement"), role.get("tint"), *(c for _, _, c in cols if c != accent)):
+        if usable(c):
+            return c
+    return brand_theme.mix(accent, (255, 255, 255), 0.45)
+
+
 def page_tokens(ctx, ws, block):
+    """Both looks, so the page can switch: light (brand neutral as the page) and dark glass (brand deep colour as the page).
+    The auto look (the one the brand file suggests) is what the page opens with."""
     cols = brand_theme.palette_colors(ctx, ws)
     role = {r: c for r, _, c in cols}
-    tokens, mode = brand_theme.derive_tokens(cols, "auto")
-    light = (mode == "light")
-    bg = brand_theme.rgb(tokens["bg"]) if tokens else (245, 240, 230)
+    _, mode = brand_theme.derive_tokens(cols, "auto")
     allc = [c for _, _, c in cols] or [(15, 59, 68), (246, 235, 217)]
-    ink = role.get("deep_foundation") or min(allc, key=brand_theme.lum)
     paper = role.get("temperature_neutral") or max(allc, key=brand_theme.lum)
-    gold = role.get("complement") or (brand_theme.rgb(tokens["accent"]) if tokens else (253, 199, 5))
-    ink = brand_theme.ensure(ink, gold, 4.5, brand_theme.BLACK)        # text on the gold chips
-    sky_a = role.get("tint") or role.get("primary") or gold
-    if not light:
-        sky_a = role.get("shade") or ink
-    extra = (":root { --red: var(--accent); --on-red: var(--on-accent); --red-2: color-mix(in srgb, var(--accent) 62%%, black); --gold: %s; --sun: var(--gold); --ink: %s; --paper: %s; --sky-a: %s; --sky-b: var(--bg); }"
-             % (hex_of(gold), hex_of(ink), hex_of(paper), hex_of(sky_a)))
-    inner = re.sub(r"</?style[^>]*>", "", block["css"]).strip()
-    return inner + "\n" + extra, mode
+    css = [re.sub(r"</?style[^>]*>", "", block["css"]).strip()]
+    for m in ("light", "dark"):
+        tokens, _ = brand_theme.derive_tokens(cols, m)
+        if not tokens:
+            continue
+        accent = brand_theme.rgb(tokens["accent"])
+        gold = highlight(role, cols, accent)
+        ink = max((brand_theme.BLACK, brand_theme.WHITE), key=lambda c: brand_theme.contrast(c, gold))  # text on the gold chips
+        sky_a = (role.get("tint") or role.get("primary") or gold) if m == "light" else (role.get("shade") or role.get("deep_foundation") or brand_theme.rgb(tokens["bg"]))
+        vs = {("--" + k): v for k, v in tokens.items()}
+        vs.update({"--brand": hex_of(role.get("primary") or accent), "--deep": hex_of(role.get("deep_foundation") or min(allc, key=brand_theme.lum)),  # raw brand colours: fills and the neutral scale
+                   "--red": "var(--accent)", "--on-red": "var(--on-accent)", "--red-2": "color-mix(in srgb, var(--accent) 62%, black)", "--gold": hex_of(gold), "--sun": "var(--gold)",
+                   "--ink": hex_of(ink), "--paper": hex_of(paper), "--sky-a": hex_of(sky_a), "--sky-b": "var(--bg)", "color-scheme": m})
+        css.append(":root[data-theme=%s] { %s }" % (m, " ".join("%s: %s;" % kv for kv in vs.items())))
+    return "\n".join(css), mode or "light"
 
 
 def logo_big(ctx, ws):
@@ -305,6 +322,7 @@ def main():
         die("build tools missing. Run: python %s --setup  (installs three + esbuild into %s)" % (Path(__file__).name, DATA_DIR))
     block = brand_theme.brand_block(ws, a.theme)
     tokens_css, mode = page_tokens(ctx, ws, block)
+    mode = a.theme if a.theme != "auto" else mode  # the look the page opens with; the reader can switch
     bundle_js = bundle(base / "build", scene["file"], scene_palette(ctx, ws))
 
     # 4. page
@@ -314,7 +332,7 @@ def main():
     small = block.get("logo") or big  # the context may name a logo file that is not on disk; reuse the one that was found
     gal = [] if a.no_gallery else gallery(ws, slug)
     lines = summary(base, data)
-    page = (tpl.replace("__TITLE__", "%s Dashboard" % brand).replace("__TAGLINE__", tagline).replace("__BRAND__", brand)
+    page = (tpl.replace("__THEME__", mode).replace("__TITLE__", "%s Dashboard" % brand).replace("__TAGLINE__", tagline).replace("__BRAND__", brand)
             .replace("<!--FONTS-->", block["fonts"]).replace("/*TOKENS*/", tokens_css)
             .replace("/*DATA_JSON*/", js(data)).replace("/*GALLERY_JSON*/", js(gal)).replace("/*SUMMARY_JSON*/", js(lines))
             .replace("/*PAGE_JS*/", page_js.replace("LOGO_BIG", big)).replace("LOGO_DATA", small)

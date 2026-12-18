@@ -1,6 +1,6 @@
 ---
 name: brand-dashboard
-description: "Builds a client's branded 3D live dashboard: an isometric office for their business type (travel agency first, generic office otherwise), styled from their brand palette, fonts and real logo, with objects bound to their real files (monthly plan, production stages, approvals, job caps, reviews, creatives gallery) and 'no data' wherever a source is empty. Merges the conductor's client-safe live view with a 3D office engine. Reads the client workspace (six-folder or flat), writes a self-contained page plus a read-only sync, privacy-scans it, never publishes or shares without approval. Last step of Brand Foundation, after /brand-messaging; needs visual identity and channel audit. Triggers: client dashboard, 3D dashboard, live view, office dashboard, show the client their numbers, refresh the dashboard, /brand-dashboard. NOT for charts or KPI reports, ad audits, or the client handoff document."
+description: "Builds a client's branded live dashboard: an admin-style page (sidebar menu, top bar, metric cards, views chart, approval queue, per-post steps, calendar, results) plus a 3D office page for their business type, in light or dark glass with a switch (travel agency first, generic office otherwise), styled from their brand palette, fonts and real logo, with objects bound to their real files (monthly plan, production stages, approvals, job caps, reviews, creatives gallery) and 'no data' wherever a source is empty. Reads the client workspace (six-folder or flat), writes a self-contained page plus a read-only sync, privacy-scans it, never publishes or shares without approval. Last step of Brand Foundation, after /brand-messaging; needs visual identity and channel audit. Triggers: client dashboard, 3D dashboard, live view, office dashboard, show the client their numbers, refresh the dashboard, /brand-dashboard. NOT for charts or KPI reports, ad audits, or the client handoff document."
 ---
 
 # Brand Dashboard
@@ -13,7 +13,7 @@ description: "Builds a client's branded 3D live dashboard: an isometric office f
 > - **Input missing?** Name the file, then tell the user: *run `/altron-agent` — it runs the step that writes it.* Never ask the user to paste its contents instead.
 <!-- CONTRACT:END -->
 
-Turns a client's folder into one self-contained page: an isometric 3D office in the client's own colours, fonts and logo, where every object is wired to a real number from their files. The owner opens it to see what the team is doing, what is waiting for them, and what has been used. This replaces the conductor's old client view (`build_client_view.py`): the data layer, brand theming, creatives gallery, daily summary and live refresh are kept, and the 3D stage is the new business-type office.
+Turns a client's folder into one self-contained page in the client's own colours, fonts and logo. Look (2026-12-18, after the Gentelella v4 free admin template, MIT, look only; TailAdmin's gauge and bar chart kept): a dark sidebar in the brand's deep colour, a sticky top bar (menu toggle, search that filters the open page, live clock, light/dark switch, brand), cards with a faint outline, number tiles with a mini chart, a small caps label over each page title. Pages, in the order of the 'Build your own AI content factory' guide (AI prepares, you decide): **Dashboard** (3 tiles, the factory floor with a count per room, views per reel, monthly target gauge, waiting for your OK, recent activity, coming up, trend radar, what we learned, recent posts), **Your OK** (the 5 posting gates per post, OK / STOP / PAUSE buttons that copy a message for the chat), **Posts**, **Checks** (copy score and every checker round), **Calendar** (best posting hour), **Results** (times the brand's usual views, hook patterns won/lost, owner corrections as rules, which number answers which question), **Trend radar**, **AI team** (jobs and AI spend), **Creatives**, **Brand and limits** (brand colours with the 3 harmony options, brand files, job limits, health) and the **3D office** (loaded only when opened, link `#office`). Neutrals are mixed from the brand's deep colour (`--deep`), fills use its main colour (`--brand`), so Eligoo reads orange on teal.
 
 ## Why the rules are what they are
 
@@ -47,7 +47,7 @@ To refresh numbers later, re-run step 3; `data.json` and the daily "since yester
 
 ## What the page contains
 
-Top bar (real clock, "updated X min ago", animation speed, day/night, fly-through, reset), KPI row, the 3D office with a floating record card, a "Needs me today" strip, search and object chips, a production tracker (prompt, render, edit, final per format), a creatives gallery with captions and status, a "since yesterday" summary, and the credits footer (keep it). Orbit, zoom and pan; click any object or person. Objects: approval gate (counter with one folder per waiting item), four production desks, job-cap tower (bar heights follow jobs used against the limit), content-plan wall board, brand-library shelf, publishing plane, results screen/globe, reviews sofa.
+Sidebar (menu, waiting count on Your OK), top bar (menu toggle, search, clock, "updated X ago", light/dark switch that remembers the reader's choice, brand), a real/sample notice, then the pages listed above. Every card prints "no data" when its source is missing. The 3D office page keeps animation speed, day/night, fly-through, reset, the floating record card, search and object chips, and the credits line (keep it).
 
 ## Decisions already made (do not re-ask)
 
@@ -57,6 +57,10 @@ Clean isometric look, not pixel. Job caps and approval modes stay visible. Combi
 
 - Two scenes exist: travel agency and the generic fallback. A bespoke scene for another business type is a separate build (`references/scene-spec.md`).
 - The 3D monitors do not yet show the client's creatives; the gallery does.
+- Built 2026-12-18 (admin look after Gentelella v4, MIT): factory floor (6 rooms), Checks page (copy score + every checker round = draft history), Your OK page with the 5 posting gates per post and OK / STOP / PAUSE / RESUME buttons, Trend radar page (`scripts/trend_radar.py --workspace <ws> --topics "a, b"`, Google News, score 40 stories + 35 speed + 25 sites; run it by hand or from the routine, the page only reads the newest file), hook patterns won/lost, owner corrections as rules, AI spend, brand colours with the 3 harmony options, recent activity.
+- The buttons never post or approve: they copy a message the owner sends in chat; Claude checks the gates again. Silence means no.
+- Checker rounds are read from free-text reports: a round written in an unusual way can be missed. The gates read the slot and sha1 from the approval file; a post with no approval file shows "checked after your OK".
+- The weekly report is only as fresh as the last insights pull.
 - Finance stays "no data" until the client keeps a clean ledger (date, type, amount). Instagram results stay "no data" until an insights export is connected.
 - Operational data a client may have (visa files, bookings, tables) needs its own data contract and object map; the current objects mean the content workflow.
 - Videos need ffmpeg for gallery thumbnails; without it the card says "no preview".

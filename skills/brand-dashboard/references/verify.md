@@ -8,7 +8,7 @@ python scripts/privacy_scan.py data <data.json>           # strict
 python scripts/privacy_scan.py page <dashboard.html>      # emails, paths, secrets fail; phones warn
 ```
 
-`shoot.py` writes `desktop-day.png`, `desktop-select.png` (gauge selected, camera zoomed), `desktop-night.png`, `phone.png` and prints JSON. It exits 1 on any console error (blocked font loads are ignored) or horizontal overflow at 1280 or 400 px. It uses Chromium with the software WebGL renderer; the browsers are expected in `~/.claude-seo-data/ms-playwright` (set `PLAYWRIGHT_BROWSERS_PATH` to use another).
+`shoot.py` writes `overview.png` (the Dashboard page, full page) and `overview-dark.png`, then opens the 3D office page (sidebar link `[data-view=office]`) for `desktop-day.png`, `desktop-select.png` (gauge selected, camera zoomed), `desktop-night.png`, `phone.png` and prints JSON. It exits 1 on any console error (blocked font loads are ignored) or horizontal overflow at 1280 or 400 px. It uses Chromium with the software WebGL renderer; the browsers are expected in `~/.claude-seo-data/ms-playwright` (set `PLAYWRIGHT_BROWSERS_PATH` to use another).
 
 ## Read the images, not only the exit code
 
@@ -26,6 +26,6 @@ python scripts/privacy_scan.py page <dashboard.html>      # emails, paths, secre
 - scene used, and whether it was the fallback
 - the number table summary with every null and its reason
 - font substitutions
-- screenshots opened and what was checked (day, selected, night, phone)
+- screenshots opened and what was checked (overview, day, selected, night, phone)
 - privacy scan result
 - what was not done: auto-refresh not installed, nothing published, nothing shared with the client

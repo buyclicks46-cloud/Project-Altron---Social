@@ -145,6 +145,7 @@ def apify_actor(actor, actor_input, token, limit=None, max_wait_s=900, max_usd=N
         raise AdapterError("%s run %s: %s" % (actor, run_id, e))
     if _WS:
         gw._cache_path(_WS, ck + "-run").unlink(missing_ok=True)
+        gw.log_cost(_WS, "scrape_job/apify", "apify", actor, "scrape", run.get("usageTotalUsd"), f"run {run_id} {run['status']}")
     if run["status"] != "SUCCEEDED":
         raise AdapterError("%s run %s ended %s" % (actor, run_id, run["status"]))
     q = {"clean": "true", "format": "json"}

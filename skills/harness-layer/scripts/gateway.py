@@ -202,15 +202,112 @@ def wait_until(poll, max_wait_s, every, job_id="job"):
         _sleep(every)
 
 
+# ---------- price of a call ----------
+PRICES = Path(__file__).resolve().parents[1] / "references" / "prices.json"
+
+
+def load_prices():
+    try:
+        return json.loads(PRICES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _as_json(x):
+    try:
+        return json.loads(x.decode("utf-8") if isinstance(x, bytes) else x)
+    except (ValueError, TypeError, AttributeError, UnicodeDecodeError):
+        return None
+
+
+def _chars(request):
+    """Characters of text sent to a voice model."""
+    js = _as_json(request) if isinstance(request, (bytes, str)) else request
+    if isinstance(js, dict):
+        vals = [js.get(k) for k in ("text", "inputs", "input")]
+        vals = [v for x in vals for v in (x if isinstance(x, list) else [x]) if isinstance(v, str)]
+        if vals:
+            return sum(len(v) for v in vals)
+    s = request.decode("utf-8", "replace") if isinstance(request, bytes) else str(request or "")
+    # shortcut: voice_lib sends "voice|text|pace|time"; the longest part is the text. Upgrade if a caller sends another shape.
+    return max((len(p) for p in s.split("|")), default=0)
+
+
+def audio_seconds(path):
+    """Length of an audio file: wave for .wav, else ffprobe. None when it cannot be read."""
+    try:
+        import wave
+        with wave.open(str(path)) as w:
+            return w.getnframes() / float(w.getframerate())
+    except Exception:
+        pass
+    try:
+        import subprocess
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                           capture_output=True, text=True, timeout=30)
+        return float(r.stdout.strip())
+    except Exception:
+        return None
+
+
+def _units(unit, request, input_files):
+    if unit in ("call", "image"):
+        return 1.0
+    if unit == "1k_chars":
+        return _chars(request) / 1000.0
+    if unit == "minute_audio":
+        secs = [audio_seconds(f) for f in input_files]
+        return sum(secs) / 60.0 if secs and None not in secs else None
+    js = _as_json(request) if isinstance(request, (bytes, str)) else request
+    js = js if isinstance(js, dict) else {}
+    if unit == "minute_audio_out":
+        return float(js["duration_seconds"]) / 60.0 if js.get("duration_seconds") else None
+    if unit == "second_video":
+        d = js.get("duration") or js.get("duration_seconds")
+        return float(d) if d else None
+    return None
+
+
+def price(provider, model, kind, request=b"", body=b"", input_files=(), prices=None):
+    """(usd, source, units) for one successful call. source: vendor | table | unknown | apify-at-end."""
+    js = _as_json(body) if isinstance(body, (bytes, str)) else None
+    if isinstance(js, dict) and isinstance(js.get("cost"), dict) and js["cost"].get("amount_usd") is not None:
+        return float(js["cost"]["amount_usd"]), "vendor", None          # Muapi puts the real charge in its reply
+    if provider == "apify":
+        return 0.0, "apify-at-end", None                                 # the run's real charge is logged when it ends (log_cost)
+    p = prices if prices is not None else load_prices()
+    e = (p.get(provider) or {}).get(model) or (p.get(provider) or {}).get("*")
+    if not isinstance(e, dict) or "price" not in e:
+        return 0.0, "unknown", None
+    u = _units(e["unit"], request, input_files)
+    if u is None:
+        return 0.0, "unknown", None
+    usd = u * e["price"] / (p.get("INR_per_USD", 88) if e.get("currency") == "INR" else 1)
+    return round(usd, 6), "table", round(u, 4)
+
+
 # ---------- the door ----------
-def log_call(ws, step, provider, model, kind, status, code=None, reason="", cost=0.0, fallback=False, attempts=1, cached=False):
+def log_call(ws, step, provider, model, kind, status, code=None, reason="", cost=0.0, fallback=False, attempts=1, cached=False,
+             cost_source=None, units=None):
     try:
         ledger.append(Path(ws).resolve(), {"run": os.environ.get("ELIGOO_RUN", "gateway"), "step": step, "event": "call",
                                            "status": status, "reason": ledger.scrub(reason)[:300], "provider": provider,
                                            "model": model, "kind": kind, "http": code, "attempts": attempts,
-                                           "cached": cached, "fallback_used": fallback, "cost_usd": cost})
+                                           "cached": cached, "fallback_used": fallback, "cost_usd": cost,
+                                           "cost_source": cost_source or ("saved" if cached else "none"), "units": units})
     except SystemExit:
         pass  # not a client folder: never let the black box stop a call
+
+
+def log_cost(ws, step, provider, model, kind, usd, reason=""):
+    """A charge known only after the job ends (an Apify run's usageTotalUsd). One extra line, event 'cost'."""
+    try:
+        ledger.append(Path(ws).resolve(), {"run": os.environ.get("ELIGOO_RUN", "gateway"), "step": step, "event": "cost",
+                                           "status": "OK", "reason": ledger.scrub(reason)[:300], "provider": provider,
+                                           "model": model, "kind": kind, "cost_usd": round(float(usd or 0), 6),
+                                           "cost_source": "vendor-final"})
+    except (SystemExit, TypeError, ValueError):
+        pass
 
 
 def paid(ws, step, provider, model, kind, fn, request=b"", input_files=(), cost=0.0, fallback=False, use_cache=True, max_age_s=None, plan=None):
@@ -232,7 +329,14 @@ def paid(ws, step, provider, model, kind, fn, request=b"", input_files=(), cost=
     code, body, _h, n = retry(fn)
     ok = 200 <= code < 300
     reason = "" if ok else (f"http {code}: " + (body.decode("utf-8", "replace") if isinstance(body, bytes) else str(body))[:200])
-    log_call(ws, step, provider, model, kind, "OK" if ok else "FAILED", code, reason, cost if ok else 0.0, fallback, n)
+    src, units = ("caller", None) if cost else ("none", None)
+    if ok and not cost:
+        try:
+            cost, src, units = price(provider, model, kind, request, body, input_files)
+        except Exception:  # pricing must never break a paid call that already happened
+            cost, src = 0.0, "unknown"
+    log_call(ws, step, provider, model, kind, "OK" if ok else "FAILED", code, reason, cost if ok else 0.0, fallback, n,
+             cost_source=src if ok else "failed", units=units)
     if ok and use_cache:
         cache_put(ws, key, body)
     return code, body
@@ -253,6 +357,23 @@ def selftest():
         raise AssertionError("no Pending")
     except Pending as e:
         assert "do not pay again" in str(e)
+    # price of a call: vendor reply first, then the price list x units, else 'unknown' (never a made-up number)
+    P = {"INR_per_USD": 100, "sarvam": {"bulbul:v3": {"unit": "1k_chars", "price": 3.0, "currency": "INR"},
+                                       "saaras:v3": {"unit": "minute_audio", "price": 0.5, "currency": "INR"}},
+         "x": {"*": {"unit": "second_video", "price": 0.1, "currency": "USD"}}}
+    assert price("sarvam", "bulbul:v3", "tts", json.dumps({"text": "a" * 2000}).encode(), prices=P)[:2] == (0.06, "table")
+    assert price("sarvam", "bulbul:v3", "tts", "vid|" + "b" * 1000 + "|1.0|123", prices=P)[0] == 0.03
+    assert price("muapi", "m", "t2i", b"{}", b'{"cost": {"amount_usd": 0.042}}', prices=P)[:2] == (0.042, "vendor")
+    assert price("x", "any", "i2v", b'{"duration": 6}', prices=P)[:2] == (0.6, "table")
+    assert price("x", "any", "i2v", b"{}", prices=P)[1] == "unknown"          # no length asked: unknown, not a guess
+    assert price("nobody", "m", "tts", b"{}", prices=P)[1] == "unknown"
+    assert price("apify", "a", "scrape", b"{}", prices=P)[1] == "apify-at-end"
+    with tempfile.TemporaryDirectory() as t:
+        import wave
+        wf = Path(t) / "a.wav"
+        with wave.open(str(wf), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"\0\0" * 8000 * 30)
+        assert price("sarvam", "saaras:v3", "stt", b"", input_files=(wf,), prices=P)[:2] == (0.0025, "table")  # 30 s = 0.5 min
     with tempfile.TemporaryDirectory() as t:
         ws = Path(t) / "c"; (ws / "_system").mkdir(parents=True)
         try:

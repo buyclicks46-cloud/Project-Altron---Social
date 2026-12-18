@@ -68,6 +68,7 @@ def run_once(token, inp, cap):
         return None if r["status"] in ("READY", "RUNNING") else r
     run = gw.wait_until(poll, gw.max_wait(WS, "scrape", "apify", 1800), 15, rid)   # raises Pending: re-run to keep waiting
     gw._cache_path(WS, ck + "-run").unlink(missing_ok=True)
+    gw.log_cost(WS, "pull_reel_transcripts/apify", "apify", ACTOR, "scrape", run.get("usageTotalUsd"), f"run {rid} {run['status']}")
     items = call(token, f"{API}/datasets/{run['defaultDatasetId']}/items?clean=true")
     items = items if isinstance(items, list) else items.get("data", items.get("items", []))
     meta = {"run_id": run["id"], "date": datetime.date.today().isoformat(), "status": run["status"],

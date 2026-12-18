@@ -1,0 +1,41 @@
+{
+  "_read_me": "Price list the gateway uses to put a cost on every paid call when the vendor's reply has none. Edit a price when a vendor changes it, and update 'checked'. unit: call | image | 1k_chars (text sent) | minute_audio (length of the audio sent in) | minute_audio_out (length asked for) | second_video (length asked for). '*' = any model of that provider. A provider or model missing here is logged as cost_source 'unknown' and shows in the cost report.",
+  "INR_per_USD": 88,
+  "assumed_units_per_call": {
+    "_read_me": "Only for the cost report's estimate of OLD log lines that were written before units were recorded. New lines carry their real units.",
+    "1k_chars": 0.3,
+    "minute_audio": 1.0,
+    "minute_audio_out": 0.05,
+    "second_video": 5
+  },
+  "sarvam": {
+    "bulbul:v3": {"unit": "1k_chars", "price": 3.00, "currency": "INR", "source": "sarvam.ai/api-pricing, pay as you go", "checked": "2026-12-18"},
+    "voices/clone": {"unit": "1k_chars", "price": 2.00, "currency": "INR", "source": "sarvam.ai/api-pricing, voice cloning real-time", "checked": "2026-12-18"},
+    "saaras:v3": {"unit": "minute_audio", "price": 0.49, "currency": "INR", "source": "sarvam.ai/api-pricing, speech to text batch (page names no model)", "checked": "2026-12-18"},
+    "saarika:v2.5": {"unit": "minute_audio", "price": 0.49, "currency": "INR", "source": "sarvam.ai/api-pricing, speech to text batch (page names no model)", "checked": "2026-12-18"}
+  },
+  "elevenlabs": {
+    "eleven_multilingual_v2": {"unit": "1k_chars", "price": 0.08, "currency": "USD", "source": "elevenlabs.io/pricing/api", "checked": "2026-12-18"},
+    "eleven_v3": {"unit": "1k_chars", "price": 0.08, "currency": "USD", "source": "elevenlabs.io/pricing/api", "checked": "2026-12-18"},
+    "scribe_v1": {"unit": "minute_audio", "price": 0.00333, "currency": "USD", "source": "elevenlabs.io/pricing/api lists Scribe v2/v3 at USD 0.20 an hour; v1 not listed, same rate assumed", "checked": "2026-12-18"},
+    "sound-generation": {"unit": "minute_audio_out", "price": 0.12, "currency": "USD", "source": "elevenlabs.io/pricing/api, sound effects per minute", "checked": "2026-12-18"}
+  },
+  "openai": {
+    "whisper-1": {"unit": "minute_audio", "price": 0.006, "currency": "USD", "source": "developers.openai.com/api/docs/pricing", "checked": "2026-12-18"},
+    "gpt-4o-transcribe": {"unit": "minute_audio", "price": 0.006, "currency": "USD", "source": "developers.openai.com/api/docs/pricing", "checked": "2026-12-18"},
+    "gpt-4o-mini-transcribe": {"unit": "minute_audio", "price": 0.003, "currency": "USD", "source": "developers.openai.com/api/docs/pricing", "checked": "2026-12-18"}
+  },
+  "muapi": {
+    "_read_me": "Muapi's reply carries the real charge (cost.amount_usd); these are only the fallback.",
+    "gpt-image-2.6-flare-text-to-image": {"unit": "image", "price": 0.06, "currency": "USD", "source": "measured, poster fl-18 2026-12-09", "checked": "2026-12-09"},
+    "minimax-h3-image-edit": {"unit": "image", "price": 0.038, "currency": "USD", "source": "measured, render-provider providers.md", "checked": "2026-12-01"},
+    "minimax-h3-max-image-to-video": {"unit": "second_video", "price": 0.05, "currency": "USD", "source": "measured, render-provider providers.md", "checked": "2026-12-01"},
+    "magi-2-image-to-video": {"unit": "second_video", "price": 0.10, "currency": "USD", "source": "measured: 5 s charged USD 0.50", "checked": "2026-12-01"},
+    "magi-2-reference-to-video": {"unit": "second_video", "price": 0.10, "currency": "USD", "source": "measured: 5 s charged USD 0.50", "checked": "2026-12-01"}
+  },
+  "higgsfield": {
+    "bytedance/seedance-2.0/image-to-video": {"unit": "second_video", "price": 0.1735, "currency": "USD", "source": "live estimate 720p, providers.md", "checked": "2026-12-01"},
+    "wan/v2.7/image-to-video": {"unit": "second_video", "price": 0.075, "currency": "USD", "source": "live estimate 720p, providers.md", "checked": "2026-12-01"},
+    "kling-video/v3.0-turbo/image-to-video": {"unit": "second_video", "price": 0.0839, "currency": "USD", "source": "live estimate 720p, providers.md", "checked": "2026-12-01"}
+  }
+}
