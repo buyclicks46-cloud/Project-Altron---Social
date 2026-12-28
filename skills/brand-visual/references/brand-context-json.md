@@ -7,7 +7,7 @@ Full agent contract. Write to `01-brand/style-references/_brand_context.json`. I
 ```json
 {
   "brand": { "name", "slug", "tagline", "category", "location" },
-  "palette": { "6 slots with hex, RGB, source, use_zone_a/b/c and model_role (both written by colour_choice.py), emotional register" },
+  "palette": { "6 slots with hex, RGB, source, why + job (written by harmony.py apply; job only on an extra colour), use_zone_a/b/c and model_role (both written by colour_choice.py), emotional register" },
   "gradients": { "3 named recipes with CSS values and use cases" },
   "aesthetic_dna": { "7 dimensions + style_family + rendering_lock + world_concept" },
   "visual_intelligence_chain": { "channel, urgency, source" },
@@ -49,6 +49,7 @@ Full agent contract. Write to `01-brand/style-references/_brand_context.json`. I
     "color_strength": {"bright_share": 0.25, "mood": "open and friendly", "shapes": "curves", "fill": "flat"},
     "real_thing": "true | false, when the owner answered",
     "palette_model": "core_and_shades | full_six (written by colour_choice.py; palette_model_override: true when the owner or client picked)",
+    "palette_harmony": {"option": "the number the owner picked", "mood": "...", "scheme": "...", "reason": "...", "colours": "3 to 6"},
     "palette_model_reason": "written by colour_choice.py",
     "color_shares": {"deep_foundation": 0.62, "temperature_neutral": 0.22, "primary": 0.12, "tint": 0.02, "shade": 0.02, "complement": 0.0},
     "primary_canvas": "3:4 (poster/carousel) · 9:16 (reel/story)",

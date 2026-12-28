@@ -37,8 +37,9 @@
    },
    "checkpoints": [
     "brand-connect: the client pastes their own keys into _system/.env (never in chat); the free check must read READY",
-    "brand-onboarding-ig: one-time intake form (business, goal, brand voice, tagline, competitor links), then the customer/offer segment pick after the competitor read; logo asked only if none is in 00-client-files. After this, Foundation runs to the dashboard without stopping",
-    "brand-dna: voice and segment questions, only when an older intake lacks brand_personality or segments"
+    "brand-onboarding-ig: one-time intake form (business, goal, brand voice, tagline, competitor links), then the customer/offer segment pick after the competitor read; logo asked only if none is in 00-client-files. After this, Foundation stops only once more, for the colour palette",
+    "brand-dna: voice and segment questions, only when an older intake lacks brand_personality or segments",
+    "brand-visual: the owner picks 1 of 5 palettes right after the logo is analysed; nothing after it runs until they answer"
    ],
    "run": [
     {

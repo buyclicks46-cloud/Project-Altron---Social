@@ -95,7 +95,7 @@ Take the `NEXT:` line.
 
 Report exactly where it stopped, and don't skip ahead.
 
-**Checkpoints** (listed under each stage in the report, marked ⏸) are where a person decides. Examples: the onboarding form, the customer-segment pick, the channel lock, the owner's approval of the video-style scene types and of every repurposed script, client approval, and every live spend/publish/send through `/harness-gate`. The conductor waits there; it never answers for the client.
+**Checkpoints** (listed under each stage in the report, marked ⏸) are where a person decides. Examples: the onboarding form, the customer-segment pick, the colour palette pick in brand-visual, the channel lock, the owner's approval of the video-style scene types and of every repurposed script, client approval, and every live spend/publish/send through `/harness-gate`. The conductor waits there; it never answers for the client.
 
 **Checks that run inside a step, not as steps of their own.** `/content-writer` runs `/content-qa-gate` on every piece, and that gate hands each passed piece to the read-only `content-verifier` agent. `/routine-runner` runs the same agent over the finished month's words, and the read-only `visual-checker` agent over each finished asset, before it builds the review pack; fastlane and ig-fb-publish run both on a post's finished file. Never start these from here, and never mark a step done because they passed: the step's files on disk decide.
 

@@ -6,7 +6,7 @@
 Open the logo with Read and look at it before you read what the files say about it. You see colours by eye, not by pixel: the right colour family at about the right lightness is a match.
 
 1. **The logo is the real one.** Its description (shapes, words, colours) is what you see. Every colour whose source says it was measured from the logo can be seen in the logo. A colour with another stated source (derived, tint, neutral, owner's choice) does not have to be.
-2. **The same colours everywhere.** Each colour name and hex is the same in the three files, also in gradients, examples, buttons and tables. A hex that is in no palette slot, shade or tint of `_brand_context.json` is a fault.
+2. **The same colours everywhere.** Each colour name and hex is the same in the three files, also in gradients, examples, buttons and tables. A hex that is in no palette slot, shade or tint of `_brand_context.json` is a fault, except the swatches of the palettes the owner did not pick (`_palette_options.json`), when they are labelled as not picked. The palette in use is the number in `visual_defaults.palette_harmony.option`; a slot's `why` names a real thing that fits what the brand sells.
 3. **Text can be read.** Every pair of text (or button label) on background that the files prescribe is allowed by `brand_ruleset.text_on`, or is clearly dark on light or light on dark when the file has no such table. The files do not contradict that table.
 4. **Fonts** are the ones in `brand_ruleset.typography` / `fonts.chosen`, the same in all files, and the owner's pick from the intake when there is one.
 5. **Who the brand is** comes from the sources: name, place, what it sells, tagline, customer, voice. What the files say about a competitor's look or message stands in the audit.

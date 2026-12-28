@@ -243,9 +243,9 @@
   }
   function drawColours() {
     var P = g("brand", "palette"), H = g("brand", "harmony"), use = g("brand", "harmony_in_use"), m = g("brand", "model");
-    $("palsub").textContent = P ? "Palette model: " + (m === "full_six" ? "all six colours" : m === "core_and_shades" ? "3 core colours and their shades" : nv(m)) : ND;
+    $("palsub").textContent = P ? "Palette model: " + (m === "full_six" ? "main, dark, light and extra colours" : m === "core_and_shades" ? "3 core colours and their shades" : nv(m)) : ND;
     $("pal").innerHTML = P ? P.map(function (c) { return "<div class='sw'><i style='background:" + esc(c.hex) + "'></i><div><b>" + esc(c.slot) + "</b><span>" + esc(c.hex) + "</span></div></div>"; }).join("") : empty(ND + ": no palette file.");
-    $("harm").innerHTML = H ? "<div class='mut' style='margin-bottom:4px'>Colour harmony: 3 options from the logo and the brand's personality. To switch, tell Claude the option number.</div>" + H.map(function (o) {
+    $("harm").innerHTML = H ? "<div class='mut' style='margin-bottom:4px'>Palettes made from the logo and the customer. To switch, tell Claude the number.</div>" + H.map(function (o) {
       return "<div class='opt' data-s><div><b>Option " + o.option + (use === o.option ? " · in use" : "") + "</b><small>" + esc(o.mood) + " mood · " + esc(o.scheme.replace(/_/g, " ")) + "</small></div><div class='mini'>" + o.hexes.map(function (h) { return "<i style='background:" + esc(h) + "' title='" + esc(h) + "'></i>"; }).join("") + "</div></div>";
     }).join("") : "";
   }

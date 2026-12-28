@@ -1,24 +1,23 @@
-"""Colour harmony for brand-visual Step 3 (owner, 2026-12-18): one logo is not enough to choose a palette.
+"""Palettes for brand-visual Step 3 (owner, 2026-12-28): the owner's workbook gives the palettes, the customer decides which are
+shown, the owner picks one.
 
-  python harmony.py options <workspace>            rank palette options, write _palette_options.json + .html, write nothing else
-  python harmony.py apply   <workspace> [--option N] put option N (default 1) into _brand_context.json palette
-  python harmony.py test                           self-check
+  python harmony.py options <workspace>             build 5 palettes, write _palette_options.json + .html, change nothing else
+  python harmony.py apply   <workspace> --option N  put the palette the owner picked into _brand_context.json (N is required)
+  python harmony.py test                            self-check
 
 How it works, in plain words:
 - Every colour measured from the logo is kept exactly (its palette `source` starts with 'measured from' or 'logo').
-  Only the other slots are filled.
-- The logo's brand colour is placed on the painter's colour wheel (red opposite green, blue opposite orange: the wheel
-  colour-harmony books use), not the screen wheel.
-- Ten schemes are built from it: monochromatic, analogous, complementary, split complementary, clash, triad, primary,
-  secondary, neutral, achromatic (the partner colour each scheme gives goes in the complement slot).
-- The brand's personality (brand-dna core energy + style layer from the onboarding intake, and the 4 personality axes)
-  picks the moods it fits from 22 moods (Powerful ... Professional). Each mood sets how light, dark, pale or bright the
-  added colours are.
-- Every option is checked: dark/light text contrast, the brand colour on the dark and light colours, and that no two
-  colours look nearly the same. Options that fail are dropped. The top 3 are written for the owner to compare.
-Run scripts/colour_choice.py apply after `apply`: it decides the palette model and writes the colour jobs.
+- The workbook gives the colours: ten schemes on the painter's colour wheel (red opposite green, blue opposite orange) from the
+  logo's main colour, and 22 moods (Powerful ... Professional), each with a key colour and how light, dark or bright it sits.
+- `_palette_brief.json` (written from Brand DNA) says what the customer already connects with this business, what to avoid,
+  which moods fit them and which jobs need a colour of their own. Extra colours are familiar ones plus at most one twist.
+- A palette has 3 to 6 real colours: main, dark, light, and one more per job. All six slots are always written, because other
+  skills read six; a slot without a colour of its own holds a lighter or darker step of a real one.
+- Palettes that fail a contrast check, or look nearly the same as another, are dropped.
+Run scripts/colour_choice.py apply after `apply`: it writes the colour jobs and shares.
 """
 import html
+import itertools
 import json
 import math
 import re
@@ -26,6 +25,7 @@ import sys
 from pathlib import Path
 
 SLOTS = ("primary", "tint", "shade", "complement", "temperature_neutral", "deep_foundation")
+WANT = 5  # palettes shown to the owner
 
 # ---------- colour maths (OKLab: equal steps look equal) ----------
 
@@ -152,8 +152,8 @@ def colour_name(h):
         tone = "warm" if 20 < H < 110 else "cool"
         return f"{tone} {base}" if C > 0.008 else base
     base = next(n for top, n in NAME_BANDS if H < top)
-    mod = "pale" if L > 0.88 else "light" if L > 0.75 else "deep" if L < 0.35 else "dark" if L < 0.5 else ""
-    if C < 0.07 and mod not in ("pale",):
+    mod = ("pale" if C < 0.12 else "bright") if L > 0.88 else "light" if L > 0.75 else "deep" if L < 0.35 else "dark" if L < 0.5 else ""
+    if C < 0.07 and mod != "pale":
         mod = (mod + " muted").strip()
     return f"{mod} {base}".strip()
 
@@ -250,6 +250,8 @@ def scheme_fit(scheme, ax):
         s += (5 - tm) * 0.25
     if scheme == "clash":
         s -= max(0, r - 4) * 0.4  # brash: never for premium brands
+    if scheme == "achromatic":
+        s -= max(0, 7 - t)  # black, white and grey only suits formal brands
     if scheme == "split complementary":
         s += 0.6  # the workbook: often more pleasing than a true complement
     return s
@@ -281,115 +283,265 @@ def moods_for(energy, style_layer, ax, primary_w):
     return sorted(out, reverse=True)
 
 
-# ---------- building one option ----------
+# ---------- the customer brief (written by the session from Brand DNA; decides which workbook palettes are shown) ----------
+
+def check_brief(b):
+    """Problems in _palette_brief.json, in plain words (empty list = fine)."""
+    bad = []
+    if not isinstance(b, dict):
+        return ["the brief must be a JSON object"]
+    moods = b.get("moods") or []
+    if len(moods) < 5:
+        bad.append("moods: give 5 to 8, best fit for the customer first")
+    for m in moods:
+        if m.get("mood") not in MOODS:
+            bad.append(f"moods: {m.get('mood')!r} is not one of {', '.join(MOODS)}")
+        if not m.get("why"):
+            bad.append(f"moods: {m.get('mood')!r} needs a 'why' about the customer")
+    if len({m.get("mood") for m in moods}) != len(moods):
+        bad.append("moods: the same mood is listed twice")
+    if not b.get("familiar"):
+        bad.append("familiar: give at least one colour the customer already connects with this business")
+    for x in b.get("avoid") or []:
+        if x.get("hue") not in WHEEL_NAMES or not x.get("why"):
+            bad.append(f"avoid: {x!r} needs a 'why' and a hue from {', '.join(WHEEL_NAMES)}")
+    for key in ("familiar", "dark", "light"):
+        for x in b.get(key) or []:
+            if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(x.get("hex"))) or not x.get("name") or not x.get("thing"):
+                bad.append(f"{key}: {x!r} needs a name, the real thing, and that thing's real colour as #RRGGBB")
+            elif key == "familiar" and to_oklch(x["hex"])[1] < 0.03:
+                bad.append(f"familiar: {x['name']!r} is a grey, black or white; put it under dark or light")
+            elif key == "familiar" and any(wheel_gap(thing_w(x), hue_w(a["hue"])) < 20 for a in b.get("avoid") or [] if a.get("hue") in WHEEL_NAMES):
+                bad.append(f"familiar: {x['name']!r} is in a colour family listed under avoid")
+    if not isinstance(b.get("jobs"), list) or len(b["jobs"]) > 3:
+        bad.append("jobs: a list of 0 to 3 jobs that need a colour of their own, most important first")
+    return bad
+
+
+def hue_w(name):
+    return WHEEL_NAMES.index(name) * 30
+
+
+def thing_w(x):
+    return to_wheel(to_oklch(x["hex"])[2])
+
+
+# ---------- building one palette ----------
+EXTRA_SLOTS = ("complement", "tint", "shade")  # where a 4th, 5th and 6th colour can sit
+
 
 def measured(slot):
     return bool(re.match(r"(measured from|logo\b)", str((slot or {}).get("source", "")).strip().lower()))
 
 
-def partner_hue(scheme, primary_w, mood_key, anchor_w):
-    """Painter's-wheel position of the partner colour, or None for schemes without one."""
+def scheme_hues(scheme, anchor_w, mood):
+    """Wheel positions the workbook gives for this scheme and mood: the scheme's partners, then the mood's key colour."""
     offs = SCHEMES[scheme]
     if isinstance(offs, str):
         fixed = [int(x) for x in offs.split(":")[1].split(",")]
-        if min(wheel_gap(primary_w, f) for f in fixed) > 20:
-            return None  # the brand colour is not in this family
-        rest = [f for f in fixed if wheel_gap(primary_w, f) > 20]
+        partners = [f for f in fixed if wheel_gap(anchor_w, f) > 20]
+        if len(partners) == len(fixed):
+            return []  # the brand colour is not in this family
     else:
-        rest = [(primary_w + o) % 360 for o in offs]
-    if not rest:
-        return None
-    # pick the side closest to the logo's own dark colour (it is already in the brand), else to the mood's colour
-    # when that colour is not the brand colour's own family
-    target = anchor_w if anchor_w is not None else mood_key if mood_key is not None and wheel_gap(mood_key, primary_w) > 60 else None
-    if target is None:
-        return rest[0]
-    return min(rest, key=lambda w: wheel_gap(w, target))
+        partners = [(anchor_w + o) % 360 for o in offs]
+    key = MOODS[mood]["key"]
+    if partners and scheme != "neutral" and key is not None:
+        partners.append(key)
+    return partners
 
 
-def build(palette, scheme, mood):
-    p = palette["primary"]["hex"]
+def extras_for(scheme, anchor_w, mood, brief, taken):
+    """Hues allowed as extra colours: [{w, familiar, name, thing}]. A hue near a familiar one becomes that familiar colour;
+    any other is the unexpected one ('twist'). Avoided hues and hues the logo already has are dropped."""
+    out = []
+    for w in scheme_hues(scheme, anchor_w, mood):
+        near = min(brief["familiar"], key=lambda f: wheel_gap(w, thing_w(f)))
+        gap = wheel_gap(w, thing_w(near))
+        fam = gap <= 30
+        if fam:
+            w = thing_w(near)
+        elif gap < 40 or any(wheel_gap(w, t) < 40 for t in taken) or scheme == "neutral":
+            continue  # a twist must be a real surprise: not a neighbour of a familiar or logo colour, not a greyed one
+        if any(wheel_gap(w, hue_w(a["hue"])) < 20 for a in brief.get("avoid") or []) or any(wheel_gap(w, t) < 25 for t in taken) \
+                or any(wheel_gap(w, x["w"]) < 25 for x in out):
+            continue
+        out.append(real_thing(near) if fam else dict(w=w, familiar=False))
+    return out
+
+
+def real_thing(f):
+    return dict(w=thing_w(f), familiar=True, name=f["name"], thing=f["thing"], hex=f["hex"])
+
+
+def extra_colour(x, slot, mood, quiet):
+    """The colour of an extra: the real thing's own colour (or the workbook hue's own, for a twist), nudged toward the mood."""
+    lp, cp, _, _ = MOODS[mood]["facet"]
+    own = x.get("hex") or WHEEL[round(x["w"] / 30) % 12]
+    L, C, H = to_oklch(own)
+    # a familiar thing keeps most of its own colour; a twist takes more of the mood, so an earthy brand gets no neon
+    L, C = 0.7 * L + 0.3 * lp, C * ((0.6 + 0.4 * cp) if x["familiar"] else (0.3 + 0.7 * cp)) * quiet
+    if 60 <= x["w"] <= 150:
+        L = max(L, to_oklch(own)[0] - 0.08)  # yellows and limes look sour when darkened
+    if slot == "tint":
+        L, C = max(0.80, L), C * 0.75
+    if slot == "shade":
+        L = min(0.42, L)
+    return from_oklch(L, C, H if x["familiar"] else from_wheel(x["w"]))
+
+
+def build(pal, scheme, mood, placed, brief, turn):
+    """placed: {slot: extra}. Returns all six slots; a slot with no colour of its own holds a step of a real colour."""
+    p = pal["primary"]["hex"]
     pL, pC, pH = to_oklch(p)
-    pw = to_wheel(pH)
     lp, cp, lift, deep = MOODS[mood]["facet"]
-    df = palette.get("deep_foundation", {})
-    anchor = to_wheel(to_oklch(df["hex"])[2]) if measured(df) and to_oklch(df["hex"])[1] > 0.012 else None
+    grey = scheme == "achromatic"
     out = {"primary": p}
-    out["tint"] = palette["tint"]["hex"] if measured(palette.get("tint")) else from_oklch(min(0.95, pL + (1 - pL) * lift), pC * 0.75, pH)
-    out["shade"] = palette["shade"]["hex"] if measured(palette.get("shade")) else from_oklch(max(0.18, pL * (1 - deep * 0.6)), pC * 0.85, pH)
-    pw2 = partner_hue(scheme, pw, MOODS[mood]["key"], anchor)
-    if measured(palette.get("complement")):
-        out["complement"] = palette["complement"]["hex"]
-    elif scheme == "monochromatic":
-        out["complement"] = from_oklch(0.5 * (pL + (0.85 if lp > 0.6 else 0.3)), pC * 0.6, pH)
-    elif scheme == "achromatic":
-        out["complement"] = from_oklch(0.62 if lp > 0.6 else 0.42, 0.012, pH)
-    elif pw2 is None:
-        return None
-    else:
-        chroma = 0.26 * cp * (0.25 if scheme == "neutral" else 1.15 if scheme == "clash" else 1)
-        out["complement"] = from_oklch(lp, chroma, from_wheel(pw2))
-    warm = 20 < pH < 110
-    tint_h = pH if warm else from_wheel(pw2) if pw2 is not None else pH
-    out["temperature_neutral"] = palette["temperature_neutral"]["hex"] if measured(palette.get("temperature_neutral")) \
-        else from_oklch(0.965, 0.012, tint_h)
-    dark_h = from_wheel(pw2) if pw2 is not None and scheme not in ("achromatic",) else pH
-    out["deep_foundation"] = df["hex"] if measured(df) else from_oklch(0.19, 0.035 if scheme != "achromatic" else 0.008, dark_h)
-    return out, pw2
+    out["tint"] = from_oklch(min(0.95, pL + (1 - pL) * lift), pC * 0.75, pH) if pL > 0.3 else from_oklch(0.55, pC, pH)
+    out["shade"] = from_oklch(max(0.18, pL * (1 - deep * 0.6)), pC * 0.85, pH)
+    out["complement"] = from_oklch(0.62 if lp > 0.6 else 0.42, 0.012, pH) if grey \
+        else from_oklch(0.5 * (pL + (0.85 if lp > 0.6 else 0.3)), pC * 0.6, pH)
+    quiet = 0.25 if scheme == "neutral" else 1.15 if scheme == "clash" else 1
+    for slot, x in placed.items():
+        out[slot] = extra_colour(x, slot, mood, quiet)
+    def world(key, fallback):
+        things = brief.get(key) or []
+        return to_oklch(things[turn % len(things)]["hex"])[2] if things else fallback
+    first = next(iter(placed.values()), None)
+    out["temperature_neutral"] = from_oklch(0.965, 0.003 if grey else 0.008 + 0.02 * cp, world("light", from_wheel(first["w"]) if first else pH))
+    # the dark base must not look like a black logo (go lighter) or like the darker step of a navy-type logo (go deeper)
+    dark_L = 0.27 if pL < 0.2 else 0.12 if pL < 0.35 else 0.26 - 0.12 * deep
+    out["deep_foundation"] = from_oklch(dark_L, 0.006 if grey else 0.035, world("dark", from_wheel(first["w"]) if first else pH))
+    for s in SLOTS:
+        if measured(pal.get(s)):
+            out[s] = pal[s]["hex"]
+    return out
 
 
-def checks(hexes, scheme):
-    """List of (passed, plain words). Text pairs use the WCAG contrast numbers."""
-    d, n, p, c = hexes["deep_foundation"], hexes["temperature_neutral"], hexes["primary"], hexes["complement"]
+def readable(a, *grounds):
+    return max(contrast(a, g) for g in grounds)
+
+
+def checks(hexes, own):
+    """List of (passed, plain words). own = the extra slots that hold a real colour. Text pairs use the WCAG contrast numbers."""
+    d, n, p = hexes["deep_foundation"], hexes["temperature_neutral"], hexes["primary"]
     out = [
         (contrast(d, n) >= 7, f"dark and light text colours read on each other ({contrast(d, n):.1f}:1, needs 7)"),
-        (max(contrast(p, d), contrast(p, n)) >= 3, f"brand colour stands out on the dark or the light colour ({max(contrast(p, d), contrast(p, n)):.1f}:1, needs 3)"),
+        (readable(p, d, n) >= 3, f"brand colour stands out on the dark or the light colour ({readable(p, d, n):.1f}:1, needs 3)"),
     ]
-    if scheme not in ("monochromatic", "achromatic"):
-        out.append((distance(p, c) >= 0.12, f"partner colour is clearly different from the brand colour (gap {distance(p, c):.2f}, needs 0.12)"))
-        out.append((max(contrast(c, d), contrast(c, n)) >= 3, f"partner colour stands out on the dark or the light colour ({max(contrast(c, d), contrast(c, n)):.1f}:1, needs 3)"))
+    for s in own:
+        h = hexes[s]
+        got, need = {"tint": (contrast(h, d), 4.5), "shade": (contrast(h, n), 4.5)}.get(s, (readable(h, d, n), 3))
+        out.append((got >= need, f"{colour_name(h)} can be read ({got:.1f}:1, needs {need})"))
+        out.append((distance(p, h) >= 0.12, f"{colour_name(h)} is clearly different from the brand colour"))
+    if "shade" in own and to_oklch(p)[1] >= 0.05:  # reel pages blend primary into shade
+        mid = rgb_hex([(a + b) / 2 for a, b in zip(hex_rgb(p), hex_rgb(hexes["shade"]))])
+        out.append((to_oklch(mid)[1] >= 0.06, "the brand colour blends into the deep colour without turning muddy"))
     close = [f"{a}/{b}" for i, a in enumerate(SLOTS) for b in SLOTS[i + 1:] if distance(hexes[a], hexes[b]) < 0.04]
     out.append((not close, "no two colours look nearly the same" if not close else f"nearly the same: {', '.join(close)}"))
     return out
 
 
-def options(ctx, intake):
+def differs(a, b):
+    """True when two palettes are clearly different at a glance, not one colour nudged."""
+    if a["hue_set"] == b["hue_set"]:
+        return False
+    gaps = sorted((distance(a["hexes"][s], b["hexes"][s]) for s in SLOTS if s != "primary"), reverse=True)
+    return gaps[0] + gaps[1] >= 0.2
+
+
+def options(ctx, intake, brief):
     pal = ctx["palette"]
     ax = tuple(ctx.get("personality_axes", {}).get(k, 5) for k in ("energy", "register", "tone", "time"))
     bp = (intake or {}).get("brand_personality", {})
-    pw = to_wheel(to_oklch(pal["primary"]["hex"])[2])
-    mood_rank = moods_for(bp.get("core_energy"), bp.get("style_layer"), ax, pw)
-    logo_partner = measured(pal.get("complement"))
+    _, pC, pH = to_oklch(pal["primary"]["hex"])
+    colourful = pC >= 0.03
+    # a black, grey or white logo has no hue: the workbook's schemes are then built from the first familiar colour
+    anchor = to_wheel(pH) if colourful else thing_w(brief["familiar"][0])
+    logo_own = [s for s in EXTRA_SLOTS if measured(pal.get(s))]
+    free = [s for s in EXTRA_SLOTS if s not in logo_own]
+    taken = [to_wheel(to_oklch(pal[s]["hex"])[2]) for s in ["primary"] + logo_own if to_oklch(pal[s]["hex"])[1] >= 0.03]
+    jobs = brief["jobs"]
+    personality = {m: s for s, m, _ in moods_for(bp.get("core_energy"), bp.get("style_layer"), ax, anchor)}
+    # the customer's moods lead; the personality's best moods only fill in when fewer than 5 of those give a usable palette
+    asked = [(m["mood"], m["why"], 4 - 0.4 * i) for i, m in enumerate(brief["moods"])]
+    spare = [(m, "close to the brand's personality", 0) for m in sorted(personality, key=lambda m: -personality[m]) if m not in {a[0] for a in asked}]
     cands = []
-    for ms, mood, mwhy in mood_rank[:4]:
+    for turn, (mood, why, pts) in enumerate(asked + spare[:4]):
         for scheme in SCHEMES:
-            if logo_partner and scheme not in ("complementary",):
-                continue  # the logo already sets the partner colour: only neutrals and steps vary
-            built = build(pal, scheme, mood)
-            if not built:
-                continue
-            hexes, pw2 = built
-            res = checks(hexes, scheme)
-            if not all(ok for ok, _ in res):
-                continue
-            score = ms + scheme_fit(scheme, ax)
-            if pw2 is not None and MOODS[mood]["key"] is not None:
-                score += 1 if wheel_gap(pw2, MOODS[mood]["key"]) <= 30 else 0
-            cands.append(dict(score=round(score, 2), mood=mood, scheme=scheme, hexes=hexes, mood_why=mwhy, checks=[w for _, w in res]))
+            hues = extras_for(scheme, anchor, mood, brief, taken)
+            if not colourful and SCHEMES[scheme]:
+                hues = [real_thing(brief["familiar"][0])] + \
+                       [h for h in hues if wheel_gap(h["w"], anchor) >= 25]
+            for k in range(0, min(3, len(jobs), len(free), len(hues)) + 1):
+                if k == 0 and scheme not in ("monochromatic", "achromatic"):
+                    continue  # no extra colour is only honest for the two schemes that have none
+                for combo in itertools.combinations(hues, k):
+                    twists = sum(not x["familiar"] for x in combo)
+                    if twists > 1:
+                        continue  # familiar with ONE twist
+                    for slots in itertools.permutations(free, k):
+                        placed = dict(zip(slots, combo))
+                        if k and "complement" in free and "complement" not in placed:
+                            continue  # the first extra colour always takes the accent place
+                        if "shade" in placed and 45 < placed["shade"]["w"] < 165:
+                            continue  # orange, amber, yellow and lime turn to mud when they are made this dark
+                        if k == 2 and "shade" in slots and "tint" in slots:
+                            continue
+                        hexes = build(pal, scheme, mood, placed, brief, turn)
+                        res = checks(hexes, logo_own + list(placed))
+                        if not all(ok for ok, _ in res):
+                            continue
+                        first = placed.get("complement")
+                        score = pts + 0.15 * scheme_fit(scheme, ax) + 0.1 * personality[mood] + 0.3 * (k - twists) \
+                            + 1.2 * twists + (0.4 if first and not first["familiar"] else 0)
+                        cands.append(dict(score=round(score, 2), mood=mood, mood_why=why, scheme=scheme, hexes=hexes, placed=placed, turn=turn, asked=turn < len(asked),
+                                          size=3 + len(logo_own) + k, hue_set=sorted(x["w"] for x in combo), checks=[w for _, w in res]))
     cands.sort(key=lambda c: -c["score"])
     top = []
-    for c in cands:  # 3 options that really differ: no repeated scheme, partner colours clearly apart
-        if any(c["scheme"] == t["scheme"] or distance(c["hexes"]["complement"], t["hexes"]["complement"]) < 0.08 for t in top):
-            continue
-        top.append(c)
-        if len(top) == 3:
-            break
-    for i, c in enumerate(top, 1):
-        c["option"] = i
-        c["names"] = {s: colour_name(h) for s, h in c["hexes"].items()}
-        c["reason"] = (f"{c['mood']} mood ({'; '.join(c['mood_why']) or 'closest to the personality scores'}), "
-                       f"{c['scheme']} scheme: {PLAIN[c['scheme']]}.")
-    return dict(moods=[m for _, m, _ in mood_rank[:4]], axes=ax, logo_partner=logo_partner, options=top)
+    # varied first, then looser, and the customer's moods before the fill-ins; 'clearly different' is never relaxed
+    accent = lambda c: colour_name(c["hexes"]["complement"]).split()[-1] if c["size"] > 3 else None
+    for own_mood, per_scheme, per_size, per_accent in ((True, 1, 2, 1), (True, 2, 3, 1), (True, 9, 9, 1), (False, 9, 9, 1), (True, 9, 9, 9), (False, 9, 9, 9)):
+        for c in [c for c in cands if c["asked"] or not own_mood]:
+            if len(top) == WANT:
+                break
+            if any(c["mood"] == t["mood"] or not differs(c, t) for t in top) or sum(c["scheme"] == t["scheme"] for t in top) >= per_scheme \
+                    or sum(c["size"] == t["size"] for t in top) >= per_size or sum(accent(c) == accent(t) for t in top) >= per_accent:
+                continue
+            top.append(c)
+    top.sort(key=lambda c: -c["score"])
+    return dict(moods=[c["mood"] for c in top], axes=ax, options=[finish(c, i, pal, brief, logo_own) for i, c in enumerate(top, 1)])
+
+
+def finish(c, number, pal, brief, logo_own):
+    """Names, one-line reasons and jobs for every colour of a chosen palette."""
+    h, placed = c["hexes"], c["placed"]
+    names, why, jobs = {}, {}, {}
+    order = [s for s in EXTRA_SLOTS if s in placed]
+    for s in SLOTS:
+        names[s] = colour_name(h[s]).capitalize()
+        if measured(pal.get(s)):
+            names[s], why[s] = pal[s].get("name") or names[s], "from the logo, kept exactly"
+        elif s in placed:
+            x, L = placed[s], to_oklch(h[s])[0]
+            jobs[s] = brief["jobs"][order.index(s)]
+            if x["familiar"]:
+                names[s] = ("Pale " if L > 0.85 else "Deep " if L < 0.42 else "") + x["name"]
+                why[s] = f"familiar: {x['thing']}"
+            else:
+                why[s] = "the twist: unexpected here, so people remember it"
+        elif s in ("temperature_neutral", "deep_foundation"):
+            things = brief.get("light" if s == "temperature_neutral" else "dark") or []
+            if things and c["scheme"] != "achromatic":
+                x = things[c["turn"] % len(things)]
+                names[s], why[s] = x["name"], x["thing"]
+            else:
+                why[s] = "a quiet light base" if s == "temperature_neutral" else "a quiet dark base"
+        else:
+            why[s] = "a step of another colour, not a colour of its own"
+    real = ["primary", "deep_foundation", "temperature_neutral"] + [s for s in EXTRA_SLOTS if s in placed or s in logo_own]
+    return dict(option=number, mood=c["mood"], scheme=c["scheme"], score=c["score"], hexes=h, names=names, why=why, jobs=jobs, real=real,
+                has_twist=any(not x["familiar"] for x in placed.values()), mood_why=[c["mood_why"]], checks=c["checks"],
+                reason=f"{c['mood']}: {c['mood_why']}. {c['scheme'].capitalize()} scheme: {PLAIN[c['scheme']]}.")
 
 
 # ---------- files ----------
@@ -406,50 +558,75 @@ def read_intake(ws):
     return {}
 
 
-def page(result, brand):
-    rows = []
+def logo_file(ws, ctx, intake):
+    named = [(ctx.get("asset_paths") or {}).get("logo"), (intake.get("visual_assets") or {}).get("logo_path")]
+    found = [ws / n for n in named if n and (ws / n).is_file()]
+    for d in ("00-client-files/logo", "00-client-files", "logo"):
+        found += sorted(f for f in (ws / d).glob("*") if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".svg"))
+    return found[0].resolve().as_uri() if found else None
+
+
+def page(result, brand, logo):
+    e, rows = html.escape, []
+    label = {"primary": "Main", "deep_foundation": "Dark", "temperature_neutral": "Light"}
     for o in result["options"]:
-        h = o["hexes"]
-        sw = "".join(f'<div class="sw" style="background:{h[s]}"><b>{s.replace("_", " ")}</b><span>{o["names"][s]}<br>{h[s]}</span></div>' for s in SLOTS)
-        mock = (f'<div class="mock" style="background:{h["deep_foundation"]};color:{h["temperature_neutral"]}">'
-                f'<div class="bar" style="background:{h["primary"]}"></div><h3>Big idea, <span style="color:{h["primary"]}">said simply</span></h3>'
-                f'<p>One line of body text in the light colour.</p><i style="background:{h["complement"]};color:{h["deep_foundation"]}">highlight</i>'
-                f'<em style="background:{h["primary"]};color:{h["deep_foundation"] if contrast(h["primary"], h["deep_foundation"]) > contrast(h["primary"], h["temperature_neutral"]) else h["temperature_neutral"]}">Call to action</em></div>'
-                f'<div class="mock" style="background:{h["temperature_neutral"]};color:{h["deep_foundation"]}">'
-                f'<div class="bar" style="background:{h["complement"]}"></div><h3>Light version</h3><p>Same colours on the light base.</p>'
-                f'<em style="background:{h["primary"]};color:{h["deep_foundation"] if contrast(h["primary"], h["deep_foundation"]) > contrast(h["primary"], h["temperature_neutral"]) else h["temperature_neutral"]}">Call to action</em></div>')
-        ck = "".join(f"<li>{html.escape(c)}</li>" for c in o["checks"])
-        rows.append(f'<section><h2>Option {o["option"]}{" (picked for now)" if o["option"] == 1 else ""}: {o["mood"]} + {o["scheme"]}</h2>'
-                    f'<p>{html.escape(o["reason"])}</p><div class="sws">{sw}</div><div class="mocks">{mock}</div><ul>{ck}</ul></section>')
-    note = ("The logo already has its own partner colour, so only the light, dark and step colours change between options."
-            if result["logo_partner"] else "Only the logo's own colours are kept exactly; the other colours are worked out from them.")
-    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>{html.escape(brand)} palette options</title><style>
-body{{font:15px/1.5 system-ui,sans-serif;margin:32px auto;max-width:1100px;padding:0 20px;color:#1e2633}}
-section{{border:1px solid #e6e7eb;border-radius:14px;padding:20px;margin:18px 0}} h2{{margin:0 0 6px;font-size:19px}}
-.sws{{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}}
-.sw{{border-radius:10px;height:110px;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;font-size:12px;box-shadow:inset 0 0 0 1px #0001}}
-.sw b,.sw span{{background:#fffd;border-radius:6px;padding:2px 6px;margin-top:3px;width:fit-content}}
-.mocks{{display:grid;grid-template-columns:1fr 1fr;gap:12px}} .mock{{border-radius:12px;padding:22px;position:relative;min-height:150px}}
-.mock h3{{margin:10px 0 4px;font-size:22px}} .mock .bar{{width:44px;height:6px;border-radius:3px}}
-.mock i,.mock em{{display:inline-block;font-style:normal;padding:4px 10px;border-radius:999px;margin:8px 8px 0 0;font-weight:600}}
-ul{{color:#626d7d;font-size:13px;margin:10px 0 0}}</style></head><body>
-<h1>{html.escape(brand)}: palette options</h1><p>Moods that fit this brand: {", ".join(result["moods"])}. {note}
-Option 1 is in use for now. To switch: <code>python scripts/harmony.py apply &lt;workspace&gt; --option 2</code>, then <code>python scripts/colour_choice.py apply &lt;workspace&gt;</code>.</p>
-{"".join(rows) or "<p>No option passed every check.</p>"}</body></html>"""
+        h, real = o["hexes"], o["real"]
+        d, n, p = h["deep_foundation"], h["temperature_neutral"], h["primary"]
+        on = lambda bg: d if contrast(bg, d) > contrast(bg, n) else n
+        sw = "".join(f'<div class="sw"><i style="background:{h[s]}"></i><b>{e(o["names"][s])}</b><small>{label.get(s, "Extra")} · {h[s]}</small>'
+                     f'<p>{e(o["why"][s])}{"<br><u>Job:</u> " + e(o["jobs"][s]) if s in o["jobs"] else ""}</p></div>' for s in real)
+        acc = h["complement"] if "complement" in real else None
+        def frame(bg, ink, word, shape):
+            pills = "".join(f'<span style="background:{h[s]};color:{on(h[s])}">{e(o["jobs"].get(s, "Label"))}</span>' for s in ("complement", "tint") if s in real and h[s] != bg)
+            foot = h["shade"] if "shade" in real else p if bg != p else d
+            blob = f'<i class="blob" style="background:{shape}"></i>' if shape else ""
+            return (f'<div class="fr" style="background:{bg};color:{ink}">{blob}<div class="pills">{pills}</div>'
+                    f'<h3>One big idea, <em style="color:{word if contrast(word, bg) >= 3 else ink}">said simply</em></h3><p>A short line that explains it.</p>'
+                    f'<div class="foot" style="background:{foot};color:{on(foot)}">{e(o["jobs"].get("shade", "Message us today"))}</div></div>')
+        light = frame(n, d, p, h["tint"] if "tint" in real else acc)
+        dark = frame(d, n, acc or p, p)
+        third = frame(acc, on(acc), on(acc), n) if acc else frame(p, on(p), on(p), n)
+        rows.append(f'<section><h2><span class="no">{o["option"]}</span>{o["mood"]} <small>{len(real)} colours</small></h2><p class="why">{e(o["reason"])}</p>'
+                    f'<div class="row"><div class="sws">{sw}</div><div class="frs">{light}{dark}{third}</div></div></section>')
+    head = f'<img src="{e(logo)}" alt="logo">' if logo else ""
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(brand)}: choose a palette</title><style>
+*{{box-sizing:border-box}} body{{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1240px;padding:28px 20px;color:#1c1f24;background:#fff}}
+header{{display:flex;gap:18px;align-items:center}} header img{{height:72px;max-width:220px;object-fit:contain}} h1{{font-size:26px;margin:0}} header p{{margin:4px 0 0;color:#555}}
+section{{border-top:1px solid #ddd;padding:22px 0}} h2{{margin:0;font-size:22px;display:flex;gap:10px;align-items:center}} h2 small{{font-weight:400;font-size:14px;color:#666}}
+.no{{background:#1c1f24;color:#fff;border-radius:8px;min-width:34px;height:34px;display:grid;place-items:center;font-size:18px}} .why{{margin:6px 0 14px;color:#444}}
+.row{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px}} .sws{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start}}
+.sw i{{display:block;height:74px;border-radius:10px;border:1px solid #0002}} .sw b{{display:block;margin-top:6px;line-height:1.2}} .sw small{{color:#666;font-size:12px}} .sw p{{margin:3px 0 0;font-size:12.5px;color:#444}} .sw u{{text-decoration:none;font-weight:600}}
+.frs{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}} .fr>*{{position:relative}} .fr .blob{{position:absolute;width:54%;aspect-ratio:1;border-radius:50%;right:-14%;top:7%}} .fr{{position:relative;aspect-ratio:3/4;border-radius:12px;padding:16px;display:flex;flex-direction:column;border:1px solid #0002;overflow:hidden}}
+.fr h3{{font-size:23px;line-height:1.1;margin:auto 0 4px}} .fr em{{font-style:normal}} .fr p{{margin:0;font-size:13px}} .pills{{display:flex;flex-wrap:wrap;gap:5px}} .pills span{{font-size:11px;font-weight:600;border-radius:99px;padding:3px 9px}}
+.foot{{margin:12px -16px -16px;padding:11px 16px;font-weight:600;font-size:13px}} @media(max-width:820px){{.row{{grid-template-columns:1fr}}}}</style></head><body>
+<header>{head}<div><h1>{e(brand)}: choose a palette</h1><p>Reply with a number. The logo colours are the same in every palette and never change.</p></div></header>
+{"".join(rows)}</body></html>"""
 
 
 def cmd_options(ws):
     ws, ctxf, optf, pagef = paths(ws)
     ctx = json.loads(ctxf.read_text(encoding="utf-8"))
-    res = options(ctx, read_intake(ws))
+    brieff = ctxf.parent / "_palette_brief.json"
+    if not brieff.exists():
+        print(f"FAIL: {brieff} is missing. Write it first from Brand DNA (references/logo-palette.md, 'Customer brief')")
+        return 2
+    brief = json.loads(brieff.read_text(encoding="utf-8"))
+    bad = check_brief(brief)
+    if bad:
+        print("FAIL: _palette_brief.json\n  " + "\n  ".join(bad))
+        return 2
+    intake = read_intake(ws)
+    res = options(ctx, intake, brief)
     if not res["options"]:
-        print("FAIL: no palette option passed every check; keep the current palette and tell the owner")
+        print("FAIL: no palette passed every check; widen 'familiar' or shorten 'avoid' in the brief and run again")
         return 1
-    optf.write_text(json.dumps(res, indent=2), encoding="utf-8")
-    pagef.write_text(page(res, ctx.get("brand", {}).get("name", ws.name)), encoding="utf-8")
+    optf.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+    pagef.write_text(page(res, ctx.get("brand", {}).get("name", ws.name), logo_file(ws, ctx, intake)), encoding="utf-8")
     for o in res["options"]:
-        print(f"Option {o['option']}: {o['mood']} + {o['scheme']} (score {o['score']}) " + " ".join(o["hexes"][s] for s in SLOTS))
-    print(f"wrote {optf} and {pagef}")
+        print(f"Palette {o['option']}: {o['mood']} ({len(o['real'])} colours, {o['scheme']}) " + " ".join(f"{o['names'][s]} {o['hexes'][s]};" for s in o["real"]))
+    if len(res["options"]) < WANT:
+        print(f"NOTE: only {len(res['options'])} clearly different palettes; add moods or familiar colours to the brief for more")
+    print(f"wrote {optf} and {pagef}\nSTOP: show the page and wait for the owner's number")
     return 0
 
 
@@ -463,16 +640,22 @@ def cmd_apply(ws, n):
         return 1
     for s in SLOTS:
         slot = ctx["palette"].setdefault(s, {})
+        for k in ("job", "why", "full_six_hex", "full_six_name"):
+            slot.pop(k, None)
+        if s in o.get("why", {}):
+            slot["why"] = o["why"][s]
+        if s in o.get("jobs", {}):
+            slot["job"] = o["jobs"][s]
         if measured(slot):
             continue
         h = o["hexes"][s]
-        slot.update(hex=h, rgb=[int(h[i:i + 2], 16) for i in (1, 3, 5)], name=o["names"][s].title(),
+        slot.update(hex=h, rgb=[int(h[i:i + 2], 16) for i in (1, 3, 5)], name=o["names"][s],
                     source=f"harmony: {o['scheme']} scheme, {o['mood']} mood (option {n})")
-        slot.pop("full_six_hex", None)
-        slot.pop("full_six_name", None)
     vd = ctx.setdefault("visual_defaults", {})
-    vd.update(palette_harmony={"option": n, "mood": o["mood"], "scheme": o["scheme"], "reason": o["reason"]},
-              palette_harmony_override=n != 1)
+    vd.update(palette_harmony={"option": n, "mood": o["mood"], "scheme": o["scheme"], "reason": o["reason"]}, palette_harmony_override=True)
+    if "real" in o:  # the picked palette also settles how many colours the brand uses
+        vd["palette_harmony"]["colours"] = len(o["real"])
+        vd.update(palette_model="core_and_shades" if len(o["real"]) == 3 else "full_six", palette_model_override=True)
     ctxf.write_text(json.dumps(ctx, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"applied option {n}: {o['mood']} + {o['scheme']}. Now run: python scripts/colour_choice.py apply {ws}")
     return 0
@@ -484,21 +667,28 @@ def test():
         assert abs(from_wheel(to_wheel(H)) - H) % 360 < 0.5 or abs(from_wheel(to_wheel(H)) - H) % 360 > 359.5
     assert wheel_gap(to_wheel(to_oklch("#FE2712")[2]), to_wheel(to_oklch("#66B032")[2])) > 170  # red opposite green
     assert from_oklch(*to_oklch("#F94D19")).upper() == "#F94D19"
-    pal = {s: {"hex": "#000000", "source": "derived"} for s in SLOTS}
-    pal["primary"] = {"hex": "#F94D19", "source": "measured from logo"}
-    pal["deep_foundation"] = {"hex": "#081414", "source": "measured from logo"}
-    res = options({"palette": pal, "personality_axes": {"energy": 6, "register": 3, "tone": 3, "time": 4}},
-                  {"brand_personality": {"core_energy": ["A"], "style_layer": {"A": "Playful warmth"}}})
-    assert len(res["options"]) == 3, res
-    for o in res["options"]:
-        assert o["hexes"]["primary"] == "#F94D19" and o["hexes"]["deep_foundation"] == "#081414"  # logo kept
-        assert all(re.fullmatch(r"#[0-9A-F]{6}", h) for h in o["hexes"].values())
-    assert len({o["scheme"] for o in res["options"]}) == 3
-    assert res["moods"][0] in ("Friendly", "Vital", "Tropical"), res["moods"]
-    prem = options({"palette": pal, "personality_axes": {"energy": 2, "register": 9, "tone": 8, "time": 9}},
-                   {"brand_personality": {"core_energy": ["B"], "style_layer": {"B": "Confident & premium"}}})
-    assert prem["options"][0]["scheme"] in ("monochromatic", "neutral", "achromatic", "complementary"), prem["options"][0]
-    assert "clash" not in [o["scheme"] for o in prem["options"]]
+    brief = {"moods": [{"mood": m, "why": "x"} for m in ("Calm", "Fresh", "Dependable", "Welcoming", "Professional", "Refreshing")],
+             "familiar": [{"hex": "#6FBF73", "name": "Mint", "thing": "mint"}, {"hex": "#2F8F9D", "name": "Scrubs", "thing": "scrubs"}],
+             "avoid": [{"hue": "red", "why": "blood"}], "jobs": ["offer tag", "tip label", "footer"]}
+    assert check_brief(brief) == []
+    assert check_brief({"moods": [], "familiar": [], "jobs": []}) and check_brief(dict(brief, avoid=[{"hue": "teal", "why": "x"}]))
+    ax = {"energy": 3, "register": 6, "tone": 6, "time": 6}
+    # every kind of logo: one colour, dark + light also measured, two accents, black, dark navy, yellow
+    logos = [{"primary": "#1E6FD9"}, {"primary": "#F94D19", "deep_foundation": "#081414", "temperature_neutral": "#F4F1EE"},
+             {"primary": "#1E6FD9", "complement": "#F5A300"}, {"primary": "#000000"}, {"primary": "#14213D"}, {"primary": "#FFC800"}]
+    for logo in logos:
+        for jobs in ([], brief["jobs"][:1], brief["jobs"]):
+            pal = {s: {"hex": logo.get(s, "#000000"), "source": "measured from logo" if s in logo else "derived"} for s in SLOTS}
+            os_ = options({"palette": pal, "personality_axes": ax}, {}, dict(brief, jobs=jobs))["options"]
+            assert os_, (logo, jobs)
+            if jobs:
+                assert len(os_) == WANT, (logo, jobs, len(os_))
+            for o in os_:
+                assert all(o["hexes"][s] == h for s, h in logo.items()), "a logo colour changed"
+                assert 3 <= len(o["real"]) <= 6 and len(o["jobs"]) <= len(jobs)
+                assert sum("twist" in w for w in o["why"].values()) <= 1
+                for s in o["jobs"]:
+                    assert wheel_gap(to_wheel(to_oklch(o["hexes"][s])[2]), 0) > 15, "an avoided colour was used"
     print("PASS harmony self-check")
     return 0
 
@@ -509,8 +699,7 @@ if __name__ == "__main__":
         sys.exit(test())
     if len(a) >= 2 and a[0] == "options":
         sys.exit(cmd_options(a[1]))
-    if len(a) >= 2 and a[0] == "apply":
-        n = int(a[a.index("--option") + 1]) if "--option" in a else 1
-        sys.exit(cmd_apply(a[1], n))
+    if len(a) >= 4 and a[0] == "apply" and "--option" in a:
+        sys.exit(cmd_apply(a[1], int(a[a.index("--option") + 1])))
     print(__doc__)
     sys.exit(2)

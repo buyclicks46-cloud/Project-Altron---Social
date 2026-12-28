@@ -78,7 +78,7 @@ Wait. Read it (WebFetch for URLs; Read for files). Extract brand name, city, ser
 - **Customer research cost** (added 2026-11-26) — a tick: "Spend about USD 1 to read what buyers say in public reviews and forums". Ticked = the buyer research step spends within that amount; unticked = that step is skipped.
 - **Logo** — a one-line note in the form, no field: "Put your logo (PNG, JPG or WEBP) in `00-client-files/` before you submit."
 
-**Owner decision 2026-11-16:** every Brand Foundation question lives here, so after this skill (and the STEP 6 segment pick) the rest of Brand Foundation runs to the end without stopping. Still not asked: what has stopped you so far (`goals.blocker` stays omitted). Competitors are never searched for or suggested.
+**Owner decision 2026-11-16:** every Brand Foundation question lives here, so after this skill (and the STEP 6 segment pick) the rest of Brand Foundation runs to the end with one stop: the colour palette pick in `/brand-visual`, right after the logo is analysed (owner, 2026-12-28). Still not asked: what has stopped you so far (`goals.blocker` stays omitted). Competitors are never searched for or suggested.
 
 | # | Field | Required | Intake key |
 |---|---|---|---|
@@ -149,7 +149,7 @@ Then ask the client to pick, so `/brand-dna` never has to come back with these q
 
 Say in the same message: *"Pick in order of importance; the first one you pick becomes the main customer / main offer."* If more than one is picked and the order is unclear, ask once which comes first. Record the picks in STEP 7a under `segments`. Skipped, or no way to ask (non-interactive run) → omit `segments`; `/brand-dna` then asks live.
 
-**Font pairing (same round, third question).** Brand Foundation runs without stopping after this skill, so the owner chooses the brand's heading + body fonts here. Before the AskUserQuestion:
+**Font pairing (same round, third question).** Brand Foundation stops only for the colour palette after this skill, so the owner chooses the brand's heading + body fonts here. Before the AskUserQuestion:
 1. Estimate the four brand axes (0-10) with `/brand-visual`'s Step 1F table from what the intake holds: energy and tone from the brand voice picks (field 9), register from average order value and customers, time from the category. Feel words (`--want`, max 3, from `calm energetic casual premium playful formal retro modern soft bold`) only from the voice refinement labels.
 2. From this skill's folder (create `{workspace}/01-brand/style-references/font-pairings/` first): `python ../brand-visual/scripts/pick_fonts.py --axes energy=E,register=R,tone=T,time=M --want W > {workspace}/01-brand/style-references/font-pairings/pairings.json`, then `python ../brand-visual/scripts/render_pairings.py --pairs {that file} --brand "{Brand}" --accent "{logo accent hex, if read from the logo}" --out {workspace}/01-brand/style-references/font-pairings`. Fonts come from the Google Fonts master; every pair is legibility-rated and avoid-pairing checked.
 3. Show `all-options.png` (Read it so the owner sees it) and ask **"Which font pairing should {Brand} use?"** with options 1-4 labelled `Option N: {heading} + {body}`; the description of option 4 adds *"Option 5 ({heading} + {body}): choose Other and type 5."*
@@ -236,7 +236,7 @@ Do not list or order the next skills here. The order lives in one place (the con
 
 ## Hard Rules
 
-1. **One form plus one round (segment pick + font pairing), asked once.** Required fields 1–7 are a hard stop; optional fields and a skipped pick stay omitted. Every Brand Foundation question is asked here, so the steps after it read the intake instead of asking again.
+1. **One form plus one round (segment pick + font pairing), asked once.** Required fields 1–7 are a hard stop; optional fields and a skipped pick stay omitted. Every Brand Foundation question except the colour palette pick is asked here, so the steps after it read the intake instead of asking again.
 2. **Instagram organic only.** Any other channel request → stop, point to `/brand-discovery`.
 3. **Never invent profile data.** Unreadable = recorded as unreadable and labelled `unverified`; never filled from memory or inference.
 4. **Public-profile depth only.** No engagement rates, reach or per-post performance for competitors.
