@@ -26,6 +26,8 @@ The method, adapted from how editors train an AI on a style: watch the reference
 3. Format Lock has Reels = 0 and Stories = 0: write `01-brand/{slug}-video-style.md` with the single line `status: not_needed (no reels or stories in the Format Lock, {date})` and stop. Re-run when reels or stories are added.
 4. `V/video_style.json` already exists: ask once: *A) add reels and update the style, B) rebuild from scratch, C) show the current style.* Wait.
 
+**Learning while working:** picks are made automatically by default (`plan_page.py --auto-pick`, logged as Claude's and never counted); only picks the owner makes or changes teach the style. Every plan page the owner picks from is recorded in `_system/logs/{slug}-plan-picks.jsonl` (by /brand-edit and the reel storyboard). When this skill re-runs, read it: report per mode which scene types the owner keeps picking and which they pass over, and name any group that is still short, in one line.
+
 ## Step 1: The example videos (CHECKPOINT)
 
 *Changed 2026-12-03 (owner): the user uploads a bunch of videos and this step sorts them; nobody has to sort anything by hand.* Before asking, read the strategy's `**Reel kinds (locked):**` line and `<skills>/conductor/references/reel-kinds-tip.md`.
@@ -38,9 +40,9 @@ Ask in one dialog form with `show_widget` (plain text only if it is unavailable)
 2. **The two-kinds tip** from `reel-kinds-tip.md`, only when the plan has more than two groups: which two to collect for first, and that it is only a suggestion. The plan has two or fewer: leave the tip out.
 3. **Upload** (the main way): *"Put all your videos in `01-brand/style-references/video/upload-here/`, mixed together, then press continue."* Make that empty folder first and give its full path. Never `00-client-files`: the client's own footage lives there, and a competitor's video must never be taken for it. Never change or delete a file in the upload folder. A video attached in chat counts too: use the path it arrives with.
 4. **Links box**: reel links, one per line, any mix. Files and links together are fine.
-5. **No videos at hand?** A backup under the two, for a user who has none: **A)** the competitor profiles already on file: reads `02-content-plan/_research/{slug}-reel-transcripts.json`, ranks by `outlier_multiple` (else `plays`), skips anything with no `postUrl`, top 10 to 20, at most 4 per profile, no new cost. **B)** paste 4 or 5 profiles (or one whose style the owner wants): list each with `python <scrape-provider>/scripts/scrape_job.py run social.instagram.reels '{"usernames": ["a", "b"], "results_limit": 30}' --workspace W` (Apify only lists the reels, a few cents; it writes `_system/scrape/social.instagram.reels/<time>.json` with each reel's `shortCode`, plays and likes), rank by plays, and write the links as `https://www.instagram.com/reel/<shortCode>/`; yt-dlp downloads them for free. The paid transcript route (`content-strategy/scripts/pull_reel_transcripts.py --purpose style`) is not used for style. **C)** go on without example videos: write `status: not_needed (the owner went on without example videos, {date})`, say that reels then use the skills' own defaults until videos come, and stop.
+5. **No videos at hand?** A backup under the two, for a user who has none: **A)** the competitor profiles already on file, **B)** 4 or 5 pasted profiles, **C)** go on without example videos (writes `status: not_needed` and stops). Follow `references/example-videos.md` for the picked one.
 
-**Music box** *(owner, 2026-12-03)*: the same form has one optional box, "Reels whose music you like: paste their links". Only links pasted there are used for music, never the style reels. After the form run `edit-asset-intelligence/scripts/reel_music.py` `set <links...> --workspace W` (sfx venv): it takes each reel's music as it is into the brand's own music set and writes `01-brand/{slug}-music-set.html`, where the owner can hear each one. Posts then pick from this set first. Empty box: nothing is taken. The owner can send more links any time, and this one command is the whole step.
+**Music box** *(owner, 2026-12-03)*: the same form has one optional box, "Reels whose music you like: paste their links". Only links pasted there are used for music, never the style reels. Links given: do what `references/example-videos.md` says. Empty box: nothing is taken.
 
 - Uploaded files and pasted links are the owner's own choice: no second yes. A list this step made from profiles (A or B) is shown first (handle, plays, outlier multiple, link); wait for a yes or edits before anything is fetched.
 - Never search for accounts or reels on your own, and never add a reel outside the owner's source. A repurpose link from the strategy is used here only if the owner adds it on purpose. The style learned here is used for every reel of the month, own and repurposed.
@@ -60,23 +62,11 @@ Ask in one dialog form with `show_widget` (plain text only if it is unavailable)
 
 `python S/breakdown.py W --transcribe`, then `python S/sound_map.py W`
 
-*Rebuilt 2026-11-19 from a frame-by-frame study of an editor's tutorial (`docs/video-style-tutorial-study-2026-11-19.md`): the unit studied is the **animation**, not only the shot, and the sound is learned too.*
-
-Per reel: shots (cuts found on the whole picture **and on each half**, after cropping black borders, so a card that changes only the top of a split frame counts), word timings, a contact sheet (`_breakdown/NN/sheet.jpg`: animation id, times, motion, moves, `snd` when a sound lands on the cut). Per shot, inside it: **moves** (a word popping in, a line drawing, a camera push: start, length, top/bottom/full, from the change against 200 ms earlier), whether each half **rests** (graphics) or is **always moving** (speaker, footage), how long the graphics take to **settle**, and whether a **sharp sound** lands within 150 ms of the cut and of each move (and how long it rings, estimated).
+Read `references/measuring.md` first: what is measured, the transcription choice and its cost, missed or doubled cuts, and what to say when the voice could not be removed. The unit studied is the **animation** inside a shot, not only the shot; the sound on each cut and move is measured too.
 
 Every shot becomes one entry in the **animation library** `V/animations/V{NN}-A{ii}/`: `still.jpg`, `strip.jpg` (8 frames across the shot: shows how things move), `clip.mp4` (540 px, with sound) and `notes.md` (the measured facts: frame range in ms, the words, moves, sound). The ids (`V03-A07` = reel 3, animation 7) are what the edit plan cites.
 
-`sound_map.py` then listens (earshot, the model /brand-sound-effect uses) to every sound hit: which of the six effect roles (cut whoosh, hit, accent chime, UI pop, riser, shutter) or speech/music. It writes the role into `shots.json` and the **sound map** into `summary.json`: effects per 10 s, and per role how often, on cuts or on moves, and how long it rings.
-
-- `--transcribe --transcribe-with openai` (owner choice 2026-11-20) uses OpenAI's hosted Whisper with word timings (`OPENAI_API_KEY` from the client's `_system/.env`, about USD 0.006 a minute, a few seconds a reel); a reel took 3 to 4 minutes with the local medium model on this PC. Without `--transcribe-with`, `--transcribe` uses Whisper (`medium`) from the sound-effects venv (about the reels' length again). Without it, word timing comes only from the captions on the frames: say so. A resumed run keeps finished transcripts and clips.
-- Missed or doubled cuts: `--threshold 0.2` (more) or `0.4` (fewer). `--no-clips` skips the clips (the library then holds stills and strips only).
-- **Voice removed first** (added 2026-11-19): the sound is measured and named on the reel with the voice taken out (Demucs, `htdemucs`, two stems, cached as `_breakdown/NN/no_vocals.wav`; `shots.json` says `sound_from`). Why: in a talking reel the starts of spoken syllables look like sound effects. Tested on a 60 s mix with 17 known effects: on the full mix 21 of 33 silent picture changes were flagged as effects and 9 of 17 effects were named right (8 heard as speech); voice removed, 4 of 33 false and 11 of 17 named right (none as speech). Hit and whoosh are still often swapped, and the music left on the track can add a few false hits: the owner judges the sound by ear in the catalogue. Demucs lives in its own venv, `~/.claude-video-skills-data/demucs-venv` (override with `VIDEO_STYLE_DEMUCS`); install: `uv venv <dir> --python 3.10`, then `uv pip install --python <dir>/Scripts/python.exe --index-url https://download.pytorch.org/whl/cpu torch torchaudio`, then `demucs soundfile` (first run downloads the model, about 80 MB). Without it the breakdown falls back to the high band of the mix (same test: 18 of 26 found, 4 of 33 false) and says so; naming without it is weak (about half right).
-- A reel with no sound has no sound map.
-- `--vdir DIR` (all four scripts: `fetch_reels.py`, `breakdown.py`, `sound_map.py`, `board.py`; added 2026-11-23) runs the same steps on a one-off study folder inside the workspace instead of `style-references/video/`. `/fastlane` uses it to study one reel whose style a single reel borrows; it never touches this skill's approved style.
-- Measured on this PC: 3 reels (about 2.5 min) took 219 s for the breakdown with voice removal (about 70 s a reel for Demucs) and 76 s for the sound map.
-
-**Step 3c: Harvest the sound effects into the library** (owner decision 2026-11-20: the reference reels are public organic posts and their sound effects are the current ones, so the clean ones are reused).
-`python S/harvest_sfx.py W` cuts a clip for every hit the sound map named as an effect (strong or plausible), from the track with the voice removed: onset to where it falls back to the music, faded, peak at -3 dBFS. It keeps only clips that stand at least 12 dB above the music under them (in Eligoo's 37 reels half the named hits were music beats at 5 to 10 dB), drops near-copies (creators reuse one whoosh) and keeps at most 3 per reel and role. It writes the WAVs and `harvest.json` (source reel, second, role, how clean) into `EditAssetLibrary/00-inbox/reel-harvest/<slug>-<date>/`. Then bring them in with /edit-asset-intelligence's tool (sfx venv): `sort_sfx_library.py import --from <that folder> --pack reel-harvest --rights owner-approved-reel-harvest --brand {slug} --apply`, then `sort --apply` and `check`. The sound-effects step then offers them for every brand (each is listened to again before it is placed) and prefers them when they fit. Eligoo 2026-11-20: 317 named, 65 kept, all 65 pickable. Run it on every new style or study; re-running adds only sounds not in the library yet (same bytes are skipped).
+**Step 3c: Harvest the sound effects into the library** on every new style or study: `python S/harvest_sfx.py W`, then the import, `sort` and `check` in `references/harvest-sfx.md`.
 
 ## Step 3d: Sort the videos into four groups and say what is short
 
@@ -98,9 +88,7 @@ Every shot becomes one entry in the **animation library** `V/animations/V{NN}-A{
 3. **Show the result** as a short table in plain words: group, how many, which videos, enough or short. The user can move a video to another group.
 4. **Short group: a notice, not a stop** *(owner, 2026-12-03: "notify them to upload more but don't restrict them")*. Only for a group this month's kinds need, say it once, all short groups together, with two choices: **upload more** (same folder or links, then steps 2, 3 and 3d run for the new ones only; known videos keep their numbers) or **go on as it is**. Going on is always allowed, with one video or with none in a group. Do not ask again in this run: step 6 shows a short group as one line, and later plans and hand-offs say "built on borrowed data" for a kind whose group is short.
 
-**What the modes share** (so one set can help another, but never replaces it): the motion-graphic scene types (headline card, name card, big number, line diagram, screen proof, end card, cast grid) fit all four modes as a layer, so cards learned from talking reels serve a brand-video-render reel too, and their rules and sound on card changes carry over. brand-video-render and brand-video-footage share the voiced-over, no-speaker rhythm; talking-head-render and talking-head-footage share the speaker rhythm (how often the face comes back). What each mode gains from its own reels: its base layer (the mascot or screen in brand-video-render, the footage cutting in brand-video-footage, the face, full or split, in talking-head-footage, the presenter in talking-head-render), its pacing, its sound density and its home shot. In Eligoo's first set, split-screen reels cut about twice as often as full-face ones.
-
-**How the sharing is used (built 2026-11-19):** `catalog_sheet.py` writes, per mode, a `use` block next to the mode's own measured fields: `use.pacing` and `use.sound` come from the mode's own group when it has 4 or more (the two talking modes are one group, owner 2026-12-03), else, for the two brand-video modes, from the other one when that has 4 or more, else from both pooled, else from every reel; `use.from` and `use.why` say which. *Changed 2026-11-20 (owner: each group learns from its own reels so it does not drift):* `use.cards` (the card layer) and `use.refs` (per scene type, the example animations the board may show) come from the same reels as pacing and sound, never from every reel; a mode that borrows carries a `use.caution` line. `/brand-edit`'s `plan_page.py` refuses a board example from another group and names the right ones. The edit plan (`/brand-edit` pro-edit), `/brand-sound-effect` (sound lengths and how many sounds a minute) and the plan page read `use`, and say where the numbers came from when it is not the mode's own. The sort from step 3d (`_breakdown/reel_modes.json`) decides each reel's mode; the measured guess is kept beside it and `sort_disagreements` lists any reel where the two differ. Borrowing fills a gap; the notice in step 3d says what would close it. *Fixed 2026-12-03:* a scene type that fits talking-head-footage now also fits talking-head-render (`reel_modes.py` `norm_list`); before, the AI presenter mode borrowed the numbers but got no scene types or example shots. A style approved before that date needs one `--refresh --only talking-head-render`; a full `--refresh` also re-measures the other modes with any reel studied since the approval, so show the owner what changed.
+What modes may share and where borrowed numbers come from: `references/modes-and-sharing.md`.
 
 ## Step 4: Study every animation
 
@@ -125,19 +113,7 @@ Then one reel-level paragraph: how the first 3 seconds hook, how it ends, the rh
 
 ## Step 4a: Layer study (on request, added 2026-11-24)
 
-*When the owner says a reel built from this style is "flat", "less engaging" or "does not look like the references", or asks "study how these layers are used": do this before changing any build tool. fl-05 went through 10 versions of guessing before the owner asked for it (Eligoo, ox8erlin reels V17-V37).*
-
-Study ONE creator's reels at a time (`--only` range) against the reel's 11 layers: 1 base (the pictures), 2 grade, 3 transition, 4 overlay, 5 VFX, 6 motion graphics (frames, pages, mascot), 7 captions, 8 brand lock, 9 voice, 10 music, 11 SFX (12 ambience is left out, owner 2026-11-24). Write `01-brand/style-references/video/{creator}-layer-study.md` with, per layer: what the creator does (measured or seen, said which), what our reel does, the gap, and what the edit-asset library already has for it. Then a table "What to change".
-
-Measure with `scripts/layer_study.py <cuts|voice|bed> <video dir> --skip <duplicates> --only <range>` (free, local):
-- `cuts`: every cut as hard cut, light flash or moving transition (ox8erlin: 64% / 8% / 27%). `--sheet out.jpg` saves strips of the non-cut ones; LOOK at them to name each kind (slide, zoom, pixel dissolve, warm light burn).
-- `voice`: words, words a minute, hook (ox8erlin: 224-305, median about 270; reels about 32 s).
-- `bed`: how much of the voice-removed track carries music (ox8erlin: a low bed in 71-100% of the time, median -45 dB). Not proof it is music: confirm by ear.
-- From `study_rows`/`shots.json` already on disk: picture kinds, pages, mascot poses, effects per 10 s, moves per reel. Count with a script, never by eye.
-- Mascot movement and transitions need frames at 30 fps around the moves (`animations/*/strip.jpg`, or `ffmpeg -vf fps=30,tile`). Look at 8+ of them before writing a rule (the first fl-05 guess "the mascot slides" was wrong: it pops in place).
-- Other creators' reels in the same database (V01-V16 for Eligoo) are for ideas the first creator does not show (title over the picture, tiles side by side). Take frame ideas only; never swap the brand's own picture kind for theirs.
-
-Layers the creator does not use are written as "not used" and left alone. Library gaps (0 VFX clips, 1 music bed) are listed, not filled silently. A rule the study turns up that conflicts with `layers-by-mode.json` goes to the owner as a question.
+Only when the owner says a reel built from this style is "flat", "less engaging" or "does not look like the references", or asks "study how these layers are used": do this before changing any build tool. Read `references/layer-study.md` and follow it.
 
 ## Step 5: Group into scene types and number the rules (draft)
 
@@ -145,63 +121,11 @@ Group the animations into **6 to 12 scene types for each reel mode the brand mak
 
 Write the **rules** as a numbered list: each one testable on one line of script, with how many reels do it (counted from the study, for example `"seen_in": "12 of 16"`). The plan page cites them by number.
 
-Write `V/video_style.draft.json`:
-
-```json
-{
-  "brand": "{slug}",
-  "sources": [{"n": 1, "source": "{link}", "duration": 0}],
-  "pacing": {"median_shot_s": 0, "cuts_per_10s": 0, "first_cut_s": 0, "median_duration_s": 0, "note": "from _breakdown/summary.json"},
-  "captions": {"main_font": "{brand body font}", "emphasis_font": "{brand heading font}", "words_per_line": 0, "emphasis_rule": "", "placement_rule": "", "seen_in": 0},
-  "rhythm_rules": ["{e.g. a new idea is announced on the speaker's face; it is described with a visual}"],
-  "rules": [{"n": 1, "rule": "{testable on one line of script}", "seen_in": "{k} of {n} reels", "example": "V03-A07"}],
-  "hook": "{how the first 3 s work in these reels}",
-  "hooks": [{"n": 1, "source": "{link}", "words_3s": "", "text_on_screen": "", "opening_shot": "", "first_cut_s": 0, "scene_type": "{type id}", "how": ""}],
-  "ending": "{how they end}",
-  "scene_types": [{
-    "id": "line-text", "name": "Line and text",
-    "what": "{what the viewer sees}",
-    "use_when": "{the script moment that triggers it, testable on one line of script}",
-    "composition": "{layout, where the subject and text sit}",
-    "text": "{text design in this type, with sizes and the small-to-big ratio}",
-    "motion": "{what enters, how and how long in ms; the camera; easing}",
-    "recipe": "{the build in two or three measured sentences: what to make, in which order, timings}",
-    "colour": "{in the brand's palette names}", "texture": "{paper, grain, none}",
-    "fits_formats": ["reel", "story"], "fits_modes": ["brand-video-render", "brand-video-footage", "talking-head-render", "talking-head-footage"],
-    "build_with": "{AI scene frames | client footage | motion graphics in post | stock b-roll}",
-    "animations": ["V03-A07", "V05-A02", "V11-A14"],
-    "rules": [3, 7]
-  }],
-  "do_not": ["{things to avoid, from the references and from brand-dna's counter-voice and the visual identity}"]
-}
-```
-
-Rules for the draft:
-- **Numbers are measured.** `catalog_sheet.py` fills `count`, `seen_in`, `duration_s`, `examples` and each type's `sound` (share of its animations with an effect, which roles, how long they ring) from the animations it lists, and copies the sound map in. Never type those numbers yourself. `pacing` and `hooks[].first_cut_s` come from `summary.json` / `shots.json`.
-- **The brand wins.** Fonts are the brand's own (`brand_ruleset.typography`: heading font for emphasis, body font for the main text), colours from the brand palette, the logo the brand's real file. The references give structure, timing and sound, not their colours, fonts or logo.
-- **No named style.** Describe the style by its parts. Never call it after a creator, an account or a category.
-- **Text behind the speaker** *(owner, 2026-12-16: Talking head Premium merged into Talking head)*: when the Talking group shows big words placed behind the speaker (the person in front of the text), group those animations into one scene type with the fixed id `text-behind-speaker`, `fits_modes` the two talking-head modes, `build_with` "motion graphics in post". The look is built into the edit plan and offered in every talking reel anyway; a learned type only gives it this brand's measured timings and example shots, so never name it anything else. The usual minimum applies (3 animations); fewer: leave it out (the built-in look stays) and say in the catalogue message how many were seen.
-- **fits_modes**: types with a speaker on screen fit the talking-head modes only (a type that only works as a split also gets `"layout": "split"`); types with no person fit the brand-video modes; motion-graphic types fit every mode as a post layer. Old numbers (1.1-2.2) in a draft are rewritten by `catalog_sheet.py`.
-- **do_not** always includes: never copy a reference's logo, watermark, faces, exact on-screen text or music.
+Then read `references/draft-format.md` and write `V/video_style.draft.json` exactly in that shape, following all its rules. Never type a measured number yourself.
 
 Then `python S/catalog_sheet.py W`. It refuses a draft with missing fields, animations that are not in the library, a type with fewer than 3, a duplicated rule number, or a fetched reel whose `study.md` lacks a row for any of its animations (a duplicate reel marked in `reel_modes.json` is skipped; added 2026-11-20 after a catalogue was built from reel-level notes); fix and re-run. Rule counts (`seen_in`) are counted from the study rows, never estimated from the sheets.
 
-### Reel modes and the home shot (added 2026-11-19)
-
-The same style serves all four reel modes. `catalog_sheet.py` tags every reference reel with its mode from what was measured (the share of its animations with a speaker, a speaker under a card, or real footage, read from each scene type's `fits_modes` and `build_with`), and writes `modes` into the style: per mode the reels, `evidence` (`thin` when its group has under 4), pacing, its own sound map (`sound`: effects per 10 s, and per role how often, on cuts or moves, how long it rings) and the scene types used, and the **home shot**, the picture the reel keeps returning to between graphics:
-
-| Mode | Home shot |
-|---|---|
-| talking-head-footage, full or split screen | the speaker on camera (a full-face type first, else the split) |
-| talking-head-render, AI avatar | the AI presenter |
-| brand-video-footage, the client's footage + voiceover | the client's own footage |
-| brand-video-render, made by computer, no person | from the brand's files: its mascot when `00-client-files/characters/` holds images; else one recurring scene of the brand world (`aesthetic_dna.world_concept` from /brand-visual); else a plain card in the brand colours. Never a mascot the brand does not have. |
-
-Show the modes and their home shots in the catalogue (step 6); the owner can change a home shot (`home_override` in the draft). A short group is said in one line, not hidden. `python S/catalog_sheet.py W --refresh` re-measures an approved style (counts, sound, modes) and keeps the approval.
-
-**When a group is short** *(owner, 2026-12-03; replaces "When a mode is thin", which asked again at every step)*: step 3d tells the user once and the work goes on with borrowed numbers (`use.from` says from where). To add videos later: drop them in the same folder or paste links, then Step 0 option A; only the new ones are fetched, sorted and studied.
-
-**Learning while working:** picks are made automatically by default (`plan_page.py --auto-pick`, logged as Claude's and never counted); only picks the owner makes or changes teach the style. Every plan page the owner picks from is recorded in `_system/logs/{slug}-plan-picks.jsonl` (by /brand-edit and the reel storyboard). When this skill re-runs, read it: report per mode which scene types the owner keeps picking and which they pass over, and name any group that is still short, in one line.
+**Modes and home shots:** the script tags every reel with its reel mode and gives each mode a home shot, the picture the reel keeps returning to. Read `references/modes-and-sharing.md`: the owner sees the modes and home shots in step 6 and can change one. A short group is said in one line, not hidden.
 
 ## Step 6: Owner approves the catalogue (CHECKPOINT)
 
@@ -214,40 +138,7 @@ Apply the changes, redraw, ask again. Nothing is final until the owner approves.
 ## Step 7: Write the style
 
 1. `python S/catalog_sheet.py W --finalize --approved-by "{owner}, {how}"`: copies each type's example frames into `V/scenes/{id}/`, records the approval, writes `V/video_style.json` (with the rules, the sound map and the library path), redraws the catalogue. The animation library stays in `V/animations/`.
-2. Write `01-brand/{slug}-video-style.md`:
-
-```markdown
-# {Brand Name}: video style
-status: approved ({date}, {owner})
-
-## Sources
-{n} reference reels picked by the owner (links in style-references/video/_source/links.txt); {a} animations in style-references/video/animations/.
-
-## Pacing
-Median shot {x} s · {y} cuts per 10 s · first cut at {z} s · reels about {d} s long. (measured)
-
-## Captions
-{main font} for the main line, {emphasis font} for the emphasised words. {words per line, emphasis and placement rules}
-
-## Rhythm
-{rhythm rules, hook, ending}
-
-## Rules
-1. {rule} ({k} of {n} reels)
-
-## Sound
-{effects per 10 s; per role: on cuts or moves, how long it rings; per scene type in the table below} (measured, roles by machine listening)
-
-## Scene Types
-| Type | What it is | Use when | Fits | Length (s) | Sound |
-|---|---|---|---|---|---|
-
-## Do Not
-{list}
-
-*Read by: the reel storyboard (scene looks for AI-scene reels), the story storyboard, the reel edit plan in /brand-edit (3 options per beat from the library), and /brand-sound-effect (the sound map). Re-run /video-style to change the style.*
-```
-
+2. Write `01-brand/{slug}-video-style.md` from `references/style-file-template.md`.
 3. **Reel templates** *(owner, 2026-11-26)*: `python <skills>/brand-edit/engine/reel_templates.py build W` turns every studied reel into a template (opening, scene sequence, mix, ending, pacing, look) in `V/reel_templates.json`. Reels rotate through the top 4 by engagement (`reel_engagement.json`), so each reel is identifiable as the brand but not identical (brand-edit pro-edit "Reel templates from the winners"). Re-run it whenever the style is refreshed.
 4. Say: *"Video style approved: {k} scene types and {r} rules from {n} reels and {a} animations, and {t} reel templates. Reels and stories are now planned and built from it."*
 
