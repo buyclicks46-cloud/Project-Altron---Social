@@ -1,6 +1,6 @@
 ---
 name: brand-visual
-description: "Extract a brand's complete visual identity from logo + reference image. Needs Brand DNA on file and HALTs without it; runs before the channel is locked. Shows 5 palettes of 3 to 6 colours (logo colours kept, chosen for the customer) and stops for the owner's pick; then produces logo spec with logo-on-background and misuse rules, type scale, brand devices, Aesthetic DNA, world concept, 9-layer moodboard refs, brand_ruleset, product_ui. Outputs 01-brand/{brand_slug}-visual-identity.md, 01-brand/{brand_slug}-brand-guidelines.html, _brand_context.json. Auto-fills the logo/style-reference upload prompt from 01-brand/{slug}-onboarding-intake.json's visual_assets block when /onboarding already collected it. Trigger: extract brand visuals, build visual identity, brand colors from logo, set up a new brand, /brand-visual, visual identity, brand style guide. Activate proactively when user uploads a logo. NOT for: editing designs, content strategy (/brand-strategy), or brand voice (/brand-dna)."
+description: "Extract a brand's complete visual identity from logo + reference image. Needs Brand DNA on file and HALTs without it; runs before the channel is locked. Shows 5 named palettes (complementary, analogous and so on) of six colours, logo colours kept, and stops for the owner's pick; then produces logo spec with logo-on-background and misuse rules, type scale, brand devices, Aesthetic DNA, world concept, 9-layer moodboard refs, brand_ruleset, product_ui. Outputs 01-brand/{brand_slug}-visual-identity.md, 01-brand/{brand_slug}-brand-guidelines.html, _brand_context.json. Auto-fills the logo/style-reference upload prompt from 01-brand/{slug}-onboarding-intake.json's visual_assets block when /onboarding already collected it. Trigger: extract brand visuals, build visual identity, brand colors from logo, set up a new brand, /brand-visual, visual identity, brand style guide. Activate proactively when user uploads a logo. NOT for: editing designs, content strategy (/brand-strategy), or brand voice (/brand-dna)."
 version: 1.0.0
 metadata:
   author: Buyclicks
@@ -145,22 +145,31 @@ Derive 4 personality axis scores (0–10) from brand-dna voice register and ICP:
 
 ## Step 3 — Build Brand Palettes, then STOP for the owner's pick
 
-*(owner, 2026-12-28)* The logo leads and its colours are kept exactly. The owner's workbook (22 moods, 10 schemes, inside `scripts/harmony.py`) gives the palettes, the customer decides which are shown, the owner picks one. Fonts stay automatic; colour does not.
+*(owner, 2026-12-29)* Every palette has the same six seats. The logo's colours sit first and never change; a named colour scheme fills the empty seats; the brand personality decides which five schemes are shown; the owner picks one. Fonts stay automatic; colour does not. Competitors' colours are not used.
 
-1. Write the slots you measured (source starts `measured from logo`), and a first guess for the rest, into `_brand_context.json` (palette + `personality_axes` from Step 1F + `brand.name` + `asset_paths.logo`).
-2. Write `01-brand/style-references/_palette_brief.json` from Brand DNA (ICP, buyer behaviour, what the business sells) and the audit: format and rules in `references/logo-palette.md`, "Customer brief". Every entry names a real thing or a real reason from the brand's files. Never a generic category table.
-3. Run `python scripts/harmony.py options {workspace}`. It writes 5 clearly different palettes of 3 to 6 colours to `_palette_options.json` and `_palette_options.html`. It never picks one.
-4. Look at the page yourself. If the same extra colour is in three or more palettes, or a colour does not look like the real thing it is named after, improve the brief and run again (at most twice).
-5. **STOP.** Show the owner the page (open or send `_palette_options.html`) and one line per palette (number, mood, colour names), then ask in plain text: "Which palette, 1 to 5?" Wait for the answer. Never choose for the owner, not even in an end-to-end run. If none fits, ask what is wrong in one question, change the brief, and show 5 new ones.
-6. Run `python scripts/harmony.py apply {workspace} --option N` with the owner's number. It never changes a measured logo colour. It saves `visual_defaults.palette_harmony`, the palette model (3 colours = `core_and_shades`, 4 to 6 = `full_six`), and per slot `why` (one-line reason) and `job` (what an extra colour is for).
+| Seat | Slot in the file | What it is |
+|---|---|---|
+| Main | `primary` | The logo's main colour |
+| Second | `complement` | The logo's second colour, or the scheme's main accent |
+| Third | `shade` | The logo's third colour, or a small accent |
+| Soft surface | `tint` | A calm, pale colour for cards, panels and backdrops |
+| Light base | `temperature_neutral` | Warm or cool paper white, or the logo's white |
+| Dark base | `deep_foundation` | Near-black with a hint of the main colour, or the logo's black |
+
+1. Write the slots you measured (source starts `measured from logo`, main colour in `primary`) and a first guess for the rest into `_brand_context.json` (palette + `personality_axes` from Step 1F + `brand.name` + `asset_paths.logo`). A black, white or grey logo: put it in the dark, light or complement slot, leave `primary` as a guess.
+2. Write `01-brand/style-references/_palette_brief.json` from Brand DNA (ICP, buyer behaviour, what the business sells) and the audit: format and rules in `references/logo-palette.md`, "Customer brief". Every entry names a real thing from this business. Never a generic category table.
+3. Run `python scripts/harmony.py options {workspace}`. It writes five palettes with scheme names (Monochromatic, Achromatic, Neutral, Analogous, Clash, Complementary, Split complementary, Primary / Secondary / Tertiary triad) to `_palette_options.json` and `_palette_options.html`. Number 1 is marked "best fit"; that is a suggestion. It never picks.
+4. Look at the page yourself. If a colour does not look like the real thing it is named after, or does not suit the business, add better real things to the brief and run again (at most twice).
+5. **STOP.** Show the owner the page (open or send `_palette_options.html`) and one line per palette (number, scheme name, colour names), then ask in plain text: "Which palette, 1 to 5?" Wait for the answer. Never choose for the owner, not even in an end-to-end run. If none fits, ask what is wrong in one question, change the brief, and show new ones. Pass on any NOTE the script printed (fewer than five palettes, a logo colour left out).
+6. Run `python scripts/harmony.py apply {workspace} --option N` with the owner's number. It writes all six slots with `seat`, `why` and `family` (highlight, soft, base, shadow, deep: the light and shadow of that colour), `visual_defaults.palette_harmony`, and `palette_model: six_seats`. When another logo colour leads in the picked palette, the logo colours change slots, never their hex.
 7. If `options` prints FAIL, do what its line says and run again. Still FAIL: keep your first guess, and name it as a gap in Step 7.
 8. **Re-run on a brand that already has `palette_harmony`:** keep its palette. Do this step again only when the owner asks for new colours or the logo changed.
 
 6 named slots: Primary, Tint, Shade, Complement, Temperature Neutral, Deep Foundation.
-Each: descriptive name, hex, RGB, emotional register word, and `source` (start it with `measured from logo` only for a colour actually measured from the logo pixels; a derived colour says how it was derived). Tint and Shade are lighter and darker steps of Primary, unless the logo has its own or the picked palette puts its 5th or 6th colour there (that slot then has a `job`). All six slots are always written, however many colours the palette has, so every reader of the file keeps working. The use zones (A, B, C) are written by `scripts/colour_choice.py apply` in Step 5, word for word: never write them yourself, and never turn them into app-screen uses such as hover states, pressed buttons or badges.
+Each: descriptive name, hex, RGB, emotional register word, and `source` (start it with `measured from logo` only for a colour actually measured from the logo pixels; a derived colour says how it was derived). `harmony.py apply` writes everything except the emotional register word: add that after it, for the colour the slot now holds. The use zones (A, B, C) are written by `scripts/colour_choice.py apply` in Step 5, word for word: never write them yourself, and never turn them into app-screen uses such as hover states, pressed buttons or badges.
 
 **Derive 3 named gradient recipes:**
-1. `{Brand} Power` — Primary → Shade, 135°
+1. `{Brand} Power` — Primary → its `family.shadow`, 135°
 2. `{Brand} Depth` — Complement → Foundation, 180°
 3. `{Brand} Glow` — Tint → Foundation, 90°
 
@@ -243,10 +252,11 @@ Canvas formats are hard-locked — no override by visual agents:
 - The brand default is final for visual agents; the main picture of a single piece may override it (their `color-control.md`). An owner's own choice is saved as `visual_defaults.color_control` with `color_control_override: true`.
 
 **Palette model** *(owner, 2026-11-30: brands use their colours in two different ways, and the client chooses)*. The same `apply` run writes `visual_defaults.palette_model`, `color_shares` (each colour's share of the canvas), each slot's `model_role`, and `brand_ruleset.text_on` (which text colours read on each colour and gradient, measured contrast).
-- **`core_and_shades`**: 3 core colours (brand colour, dark, light) carry everything; Tint and Shade are only lighter and darker steps of the brand colour; the Complement slot is rewritten as a step of the base colour (a card surface), so no fourth hue appears; its own colour is kept and comes back under `full_six`. Calm, very recognisable. Used when the picked palette has 3 colours.
-- **`full_six`**: 3 core colours plus 3 highlights all in use; the accent takes about 40% of the base's area and each highlight about 10%. Lively, colourful. Used when the picked palette has 4 to 6 colours; a tint or shade without a `job` is then still a step of the brand colour.
-- The owner's palette pick in Step 3 already set the model (`palette_model_override: true`), so `colour_choice.py apply` keeps it. Only a brand made before 2026-12-28 has a suggested model; its owner can still switch with `apply {workspace} --model core_and_shades|full_six`.
-- Write colour rules (`brand_ruleset.color`, `aesthetic_dna.color_world`, rendering lock, visual identity) to match the model: under `full_six` describe the six jobs; under `core_and_shades` the three core colours and their steps only, never the old complement hue. Never limit a brand to one colour.
+- **`six_seats`** *(owner, 2026-12-29)*: every palette picked in Step 3 since then. Six seats all in use, about 60% calm (the bases), 30% main colour and surface, 10% accents. Shadows come from each colour's `family`, never from the shade slot. The two models below are only for brands made before.
+- **`core_and_shades`**: 3 core colours (brand colour, dark, light) carry everything; Tint and Shade are only lighter and darker steps of the brand colour; the Complement slot is rewritten as a step of the base colour (a card surface), so no fourth hue appears; its own colour is kept and comes back under `full_six`. Calm, very recognisable.
+- **`full_six`**: 3 core colours plus 3 highlights all in use; the accent takes about 40% of the base's area and each highlight about 10%. Lively, colourful.
+- The owner's palette pick in Step 3 already set the model (`palette_model_override: true`), so `colour_choice.py apply` keeps it. Only a brand made before 2026-12-28 has a suggested model; its owner can still switch with `apply {workspace} --model core_and_shades|full_six`. A six-seat brand that wants one calm colour picks Monochromatic in Step 3 instead.
+- Write colour rules (`brand_ruleset.color`, `aesthetic_dna.color_world`, rendering lock, visual identity) to match the model: under `six_seats` describe the six seats, the scheme name and the light-and-shadow families; under `full_six` describe the six jobs; under `core_and_shades` the three core colours and their steps only, never the old complement hue. Never limit a brand to one colour.
 
 ---
 
@@ -295,7 +305,7 @@ Before the summary, verify each item by reading disk (not from memory). Fix any 
 4. Per-layer counts in `_brand_context.json` equal the files actually in each `layers/{layer}/` folder → ✓/✗
 5. Every file in `exports/{brand_slug}-visual/` that has a live twin is byte-identical to it (re-run Step 6C if not) → ✓/✗
 6. `_brand_context.json` has `brand_ruleset.typography` with heading, body and caption families, and every family's font files plus `OFL.txt` exist in `00-client-files/fonts/` (or the family is named as a gap in Step 7) → ✓/✗
-7. `brand_ruleset` has `type_scale` (every role in `references/brand-rules.md` §3), `devices` (2–4, one is the highlight bar, each names its logo part), `logo_on` (five backgrounds, every `file` exists on disk or says `missing`) and `logo_never`; `visual_defaults.palette_harmony.option` is the number the owner gave in chat; the brand book's section 05 shows the picked palette with each colour's `why` and `job`, and the other palettes from `_palette_options.json` → ✓/✗
+7. `brand_ruleset` has `type_scale` (every role in `references/brand-rules.md` §3), `devices` (2–4, one is the highlight bar, each names its logo part), `logo_on` (five backgrounds, every `file` exists on disk or says `missing`) and `logo_never`; `visual_defaults.palette_harmony.option` is the number the owner gave in chat; the brand book's section 05 shows the picked palette with its scheme name and each colour's `why` and `family`, and the other palettes from `_palette_options.json` → ✓/✗
 ---
 
 ## Step 7 — Completion Summary
@@ -303,7 +313,7 @@ Before the summary, verify each item by reading disk (not from memory). Fix any 
 Show:
 1. Output file paths + `_brand_context.json` path
 2. Clean export folder: `exports/{brand_slug}-visual/` — safe to zip/download, contains only brand-visual's own files
-3. The picked palette: its 3 to 6 colours (name + hex + why + job) + 3 gradient names, and that the other palettes stay in `_palette_options.html` if the owner changes their mind
+3. The picked palette: scheme name and its six colours (seat + name + hex + why) + 3 gradient names, and that the other palettes stay in `_palette_options.html` if the owner changes their mind
 4. Style family + world concept + the picked fonts (heading / body / caption) and any picker warning
 5. Personality axes (4 scores) + derived color control option + reason; palette model; the brand devices by name
 6. Style refs: X auto-scraped (full-composition moodboard, `auto_refs_index.json`) + X user-uploaded + X Behance
@@ -323,7 +333,8 @@ Show:
 **Channel audit has a Competitor Landscape:** Read it. Include competitor landscape section in HTML.
 **No Competitor Landscape:** Skip competitor section silently.
 **No website URL or fetch fails:** Derive product_ui from category table.
-**Fewer than 3 logo colors:** the normal path: the picked palette fills the missing slots (Step 3).
+**Fewer than 3 logo colors:** the normal path: the picked scheme fills the empty seats (Step 3).
+**More than 3 logo colors:** three sit in the palette (plus the logo's black and white); the script names the ones that stay in the logo only. Tell the owner.
 **Owner has not picked a palette yet:** stay stopped at Step 3. Nothing after it runs, because the picture search, gradients and brand book all use the colours.
 **No logo yet:** Attempt website fetch. If fails: skip Steps 2–4.
 **3B-0 Apify returns 0 results:** Retry each failed query with a shorter 2–3 word version. If still 0 after retry, skip that query — continue with whatever downloaded. If all 10 fail, skip auto-refs entirely and note in output. Do not skip layer scraping.
@@ -345,7 +356,7 @@ Show:
 | 3B-0 style ref scrape fails | Note missing. Continue — layer scraping still runs. |
 | Apify layer actor fails twice | Skip bucket. Note in output. |
 | 0 items for a bucket | Retry simpler keyword. If still 0, note missing. |
-| Fewer than 3 colors | Normal path: the picked palette fills the missing slots (Step 3). |
+| Fewer than 3 colors | Normal path: the picked scheme fills the empty seats (Step 3). |
 | User asks to edit designs | Redirect: `/poster`, `/carousel`, `/reel`, or `/story`. |
 | User asks for content strategy | Redirect to `/brand-strategy`. |
 | User asks for brand voice/ICP | Redirect to `/brand-dna`. |

@@ -78,6 +78,10 @@ class Brand:
         self.canvas, self.text, self.accent = get("deep_foundation", "#101010"), get("temperature_neutral", "#F4F1EE"), get("primary", "#F94D19")
         self.tint, self.cool = get("tint", "#FF8A5C"), get("complement", "#1FB5C9")
         self.shade, self.grad = get("shade", "#B8320C"), None
+        # six_seats brands (2026-12-29): the shade slot is a third colour, so shadows come from the main colour's own family
+        fam = (p.get("primary") or {}).get("family") or {}
+        if fam.get("shadow"):
+            self.shade = hexrgb(fam["shadow"])
         # brand-visual 2026-11-30: palette model + measured text-on-colour table; absent on older brands (then nothing changes)
         self.model = (c.get("visual_defaults") or {}).get("palette_model")
         self.text_on = (c.get("brand_ruleset") or {}).get("text_on") or {}
@@ -120,7 +124,7 @@ def page_slots(b, page):
     core = getattr(b, "model", None) == "core_and_shades"
     return {"dark": ["deep_foundation"], "white": ["temperature_neutral"], "orange": ["primary"],
             "glow": ["tint", "deep_foundation"], "depth": ["shade" if core else "complement", "deep_foundation"],
-            "power": ["primary", "shade"]}.get(page)
+            "power": ["primary", "primary_shadow" if getattr(b, "model", None) == "six_seats" else "shade"]}.get(page)
 
 
 def fit_text(b, t, page):
@@ -1101,6 +1105,9 @@ def selftest():
     assert themed(pb, "white").text == pb.canvas, "a page with no text_on row must keep its colours"
     assert themed(pb, "depth").text == pb.text, "gradient page: text must read on both ends"
     assert GRADS["depth"](pb)[0] == pb.shade, "core_and_shades must keep complement off the depth page"
+    pb.model = "six_seats"
+    assert page_slots(pb, "power") == ["primary", "primary_shadow"] and GRADS["depth"](pb)[0] == pb.cool
+    pb.model = "core_and_shades"
     pb.model = "full_six"
     assert GRADS["depth"](pb)[0] == pb.cool
     # A-E (2026-12-01): back() overshoots then settles; head words land on their time; a live row ticks on done_at

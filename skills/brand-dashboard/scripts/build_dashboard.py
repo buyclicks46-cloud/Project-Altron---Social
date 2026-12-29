@@ -84,6 +84,12 @@ def hex_of(rgb):
     return brand_theme.hexs(rgb)
 
 
+def dark_step(ctx, role):
+    """The main colour's darker step: from its family on six-seat brands (2026-12-29; their shade slot is a third colour), else the shade slot."""
+    h = (((((ctx or {}).get("palette") or {}).get("primary")) or {}).get("family") or {}).get("shadow")
+    return brand_theme.rgb(h) if h else role.get("shade")
+
+
 def scene_palette(ctx, ws):
     """Brand roles -> the scene's colour keys. Anything the brand does not define keeps the scene default."""
     cols = brand_theme.palette_colors(ctx, ws)
@@ -96,7 +102,7 @@ def scene_palette(ctx, ws):
     neutral = role.get("temperature_neutral") or max((c for _, _, c in cols), key=brand_theme.lum)
     deep = role.get("deep_foundation") or min((c for _, _, c in cols), key=brand_theme.lum)
     accent = role.get("complement") or role.get("tint") or primary
-    out.update({"primary": primary, "accent": accent, "coral": role.get("tint") or mix(primary, W, 0.25), "maroon": role.get("shade") or mix(primary, K, 0.35),
+    out.update({"primary": primary, "accent": accent, "coral": role.get("tint") or mix(primary, W, 0.25), "maroon": dark_step(ctx, role) or mix(primary, K, 0.35),
                 "ink": deep, "white": neutral, "floor": mix(neutral, (150, 120, 80), 0.18), "wood": mix(neutral, (120, 80, 40), 0.3),
                 "wall": mix(deep, W, 0.1), "wall2": deep, "sky": mix(deep, neutral, 0.22), "screen": deep, "glow": mix(accent, W, 0.6),
                 "pot": role.get("tint") or primary, "metal": mix(neutral, K, 0.25), "metalDark": mix(deep, K, 0.4)})
@@ -131,7 +137,7 @@ def page_tokens(ctx, ws, block):
         accent = brand_theme.rgb(tokens["accent"])
         gold = highlight(role, cols, accent)
         ink = max((brand_theme.BLACK, brand_theme.WHITE), key=lambda c: brand_theme.contrast(c, gold))  # text on the gold chips
-        sky_a = (role.get("tint") or role.get("primary") or gold) if m == "light" else (role.get("shade") or role.get("deep_foundation") or brand_theme.rgb(tokens["bg"]))
+        sky_a = (role.get("tint") or role.get("primary") or gold) if m == "light" else (dark_step(ctx, role) or role.get("deep_foundation") or brand_theme.rgb(tokens["bg"]))
         vs = {("--" + k): v for k, v in tokens.items()}
         vs.update({"--brand": hex_of(role.get("primary") or accent), "--deep": hex_of(role.get("deep_foundation") or min(allc, key=brand_theme.lum)),  # raw brand colours: fills and the neutral scale
                    "--red": "var(--accent)", "--on-red": "var(--on-accent)", "--red-2": "color-mix(in srgb, var(--accent) 62%, black)", "--gold": hex_of(gold), "--sun": "var(--gold)",

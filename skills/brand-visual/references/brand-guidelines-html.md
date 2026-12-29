@@ -41,10 +41,10 @@ Per competitor: name, brand tags as pills, About (2 sentences), visual position 
 - **Colors in Context** — for Primary, Complement, Foundation: show 1 scraped ref image from `lighting/` or `hero/` bucket as color-mood panel. Caption: "{Color Name} — {emotional register}". Fallback: full-bleed colored div.
 - **Palette Grid** — 6 swatches: large colored block, slot name, descriptive name, hex, RGB, use zones A, B and C, emotional register
 - **Gradient Recipes** — 3 full-width CSS gradient preview bars with name, CSS value, use cases
-- **Why these colours** — one row per real colour of the picked palette (3 to 6): large swatch, name, hex, its `why` in one line, and its `job` when it has one. Then the other palettes from `style-references/_palette_options.json` as small swatch rows (number, mood, real colours only), headed "Other palettes you were shown", with "To switch, tell us which one".
-- **Colours in use** — one 3:4 poster frame and one 9:16 reel frame in CSS with a headline, highlight bar, card and CTA, painted with the brand's `color_shares`, each extra colour at its own `job`; a stacked bar showing the shares.
+- **Why these colours** — the scheme name and its one-line meaning, then one row per seat (six): large swatch, seat, name, hex, its `why` in one line, and its `family` as a strip of five steps labelled highlight, soft, base, shadow, deep, with the line "for light and shadow, not extra colours". Then the other palettes from `style-references/_palette_options.json` as small swatch rows (number, scheme name, six colours), headed "Other palettes you were shown", with "To switch, tell us which one".
+- **Colours in use** — one 3:4 poster frame and one 9:16 reel frame in CSS with a headline, highlight bar, card and CTA, painted with the brand's `color_shares`, each colour at its own seat, shapes lit and shaded with its `family`; a stacked bar showing the shares.
 - **Text on Colour** — a grid from `brand_ruleset.text_on`: each background swatch (six colours and three gradients) with "Aa" samples of the text colours allowed for headline and body; an empty gradient row says "text only over one end"
-- **Pantone Callout** — print production note
+- **Pantone Callout** — print production note: very bright screen colours turn duller in print, so ask the printer for a proof before a big run
 
 **06 — TYPOGRAPHY**
 - Type specimens: H1, H2, H3, Body — live rendered via Google Fonts, font name + weight alongside

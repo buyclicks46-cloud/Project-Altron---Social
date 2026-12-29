@@ -6,7 +6,9 @@
   python colour_choice.py test                                       self-check
 
 A = brand world (designed scene lit in brand colours) · B = photo kept true · C = painted (drawing).
-Palette model (owner, 2026-11-30): core_and_shades = 3 core colours (brand colour, dark, light) plus lighter and darker
+Palette model six_seats (owner, 2026-12-29; every palette picked since then): main, second, third, soft surface, light and dark
+base. harmony.py apply sets it; there the shade slot is the third colour, and shadows come from each colour's `family`.
+Older brands (owner, 2026-11-30): core_and_shades = 3 core colours (brand colour, dark, light) plus lighter and darker
 steps of the brand colour, no fourth hue · full_six = 3 core + 3 highlights all in use.
 --model is the owner's or client's pick (saved as an override); without it the logo decides: one accent colour in the
 logo -> core_and_shades, two or more -> full_six. Under core_and_shades the complement slot becomes a step of the base
@@ -28,6 +30,10 @@ JOBS = {  # slot: (A, B, C). Column A is the owner's table, word for word.
     "complement": ("Atmospheric accent, secondary lighting", "Accent shape, labels, highlight word", "Accent shapes, highlight word"),
     "temperature_neutral": ("Environment mid-tones, negative space fills", "Paper ground, text on dark fills", "Paper and highlights"),
     "deep_foundation": ("Canvas background base, environmental shadow depth", "Rule lines, text on light fills", "Outlines and darkest areas"),
+}
+SEAT_JOBS = {  # six_seats: two slots hold another kind of colour, so their jobs differ
+    "tint": ("Soft backdrop, haze and quiet panels", "Cards, panels and calm areas behind text", "Large quiet areas of the drawing"),
+    "shade": ("One small accent: an object, a light or a tag", "Small accent shape, tag or icon", "Small accent shapes"),
 }
 # shortcut: category words are the fallback when the onboarding answer is missing; add words when a brand lands on "ask".
 REAL = ("travel", "food", "restaurant", "real estate", "health", "clinic", "fitness", "apparel", "fashion", "luxury", "beauty",
@@ -64,12 +70,13 @@ def strength(ax):
             "fill": "flat" if ax["time"] >= 6 else "gradients allowed"}
 
 
-MODELS = ("core_and_shades", "full_six")
+MODELS = ("core_and_shades", "full_six", "six_seats")
 # share of the canvas per colour, dark-base brand; a light-base brand swaps deep_foundation and temperature_neutral.
 # full_six follows the 100 / 40 / 10 rule: accent about 40% of the base's area, each highlight about 10%.
 SHARES = {
     "core_and_shades": {"deep_foundation": 0.62, "temperature_neutral": 0.22, "primary": 0.12, "tint": 0.02, "shade": 0.02, "complement": 0.0},
     "full_six": {"deep_foundation": 0.54, "primary": 0.22, "temperature_neutral": 0.08, "tint": 0.05, "shade": 0.05, "complement": 0.06},
+    "six_seats": {"deep_foundation": 0.48, "tint": 0.14, "temperature_neutral": 0.10, "primary": 0.17, "complement": 0.08, "shade": 0.03},  # about 60 calm, 30 main and surface, 10 accents
 }
 ROLES = {
     "core_and_shades": {"primary": "core: the brand colour", "deep_foundation": "core: dark", "temperature_neutral": "core: light",
@@ -77,7 +84,14 @@ ROLES = {
                         "complement": "a step of the base colour (card and panel surfaces), never a new hue"},
     "full_six": {"primary": "core: the brand colour", "deep_foundation": "core: dark", "temperature_neutral": "core: light",
                  "tint": "highlight", "shade": "highlight", "complement": "highlight"},
+    "six_seats": {"primary": "main: the brand colour", "deep_foundation": "dark base", "temperature_neutral": "light base",
+                  "tint": "soft surface: cards, panels, backdrops", "complement": "second colour: the main accent",
+                  "shade": "third colour: small accents, never used as a shadow"},
 }
+
+
+def jobs(model, slot):
+    return SEAT_JOBS.get(slot, JOBS[slot]) if model == "six_seats" else JOBS[slot]
 
 
 def hexes(text):
@@ -147,8 +161,11 @@ def contrast(a, b):
 def text_on(palette, gradients, model):
     """Background (slot or gradient:name) -> text slots that read on it. A gradient counts its weakest end."""
     pal = {s: palette[s]["hex"] for s in SLOTS}
-    texts = [s for s in SLOTS if model == "full_six" or s != "complement"]
+    texts = [s for s in SLOTS if model != "core_and_shades" or s != "complement"]
     bgs = {s: [h] for s, h in pal.items()}
+    fam = palette["primary"].get("family") or {}
+    if fam:  # the Power page runs from the main colour into its own shadow
+        bgs["primary_shadow"] = [fam["shadow"]]
     bgs.update({f"gradient:{k}": hexes(g.get("css")) for k, g in (gradients or {}).items() if hexes(g.get("css"))})
     out = {"_rule": "headline = large text (48 px and up on a 1080 px canvas), contrast 3 or more; body = smaller text, contrast 4.5 or more; "
                     "a gradient counts its weakest end, so an empty list means no colour reads across the whole gradient: "
@@ -201,6 +218,8 @@ def main(argv):
     picked = argv[argv.index("--model") + 1] if "--model" in argv else None
     if picked is not None and picked not in MODELS:
         sys.exit(f"--model must be one of {MODELS}")
+    if picked and (picked == "six_seats") != (vd.get("palette_model") == "six_seats"):
+        sys.exit("a six-seat palette comes only from scripts/harmony.py: pick another palette there (Monochromatic is the one-colour look)")
     if picked:
         model, model_why = picked, "owner's or client's pick"
     elif vd.get("palette_model_override") and vd.get("palette_model") in MODELS:
@@ -219,7 +238,7 @@ def main(argv):
     if argv[0] == "apply":
         ctx["palette"] = expect
         for slot in SLOTS:
-            ctx["palette"][slot].update(zip(("use_zone_a", "use_zone_b", "use_zone_c"), JOBS[slot]))
+            ctx["palette"][slot].update(zip(("use_zone_a", "use_zone_b", "use_zone_c"), jobs(model, slot)))
             ctx["palette"][slot]["model_role"] = ROLES[model][slot]
         vd = ctx.setdefault("visual_defaults", {})
         vd.update({"color_control": f"Option {option}", "color_control_reason": why, "color_strength": st,
@@ -233,7 +252,7 @@ def main(argv):
         print(f"written: {path}\n  Option {option}: {why}\n  strength: {st}\n  palette model: {model} ({model_why})\n  shares: {sh}")
         return 0
     bad = [f"{s}.use_zone_{'abc'[i]} differs from the job table" for s in SLOTS for i in range(3)
-           if ctx.get("palette", {}).get(s, {}).get(f"use_zone_{'abc'[i]}") != JOBS[s][i]]
+           if ctx.get("palette", {}).get(s, {}).get(f"use_zone_{'abc'[i]}") != jobs(model, s)[i]]
     if vd.get("color_control") != f"Option {option}":
         bad.append(f"color_control is {vd.get('color_control')!r}, the rule gives 'Option {option}' ({why})")
     if vd.get("color_strength") != st:
