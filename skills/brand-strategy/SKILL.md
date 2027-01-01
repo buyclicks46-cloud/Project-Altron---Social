@@ -1,6 +1,6 @@
 ---
 name: brand-strategy
-description: "Turns the client's Instagram goal into the strategy content must follow. Reads the goal from the onboarding intake, sizes it realistically (TAM, SAM, SOM from intake and audit numbers only, never estimated), sets the funnel stages the audience must pass (awareness, consideration and trust, conversion) with the proof that someone moved on, records source-tagged Instagram rules, and packages the competitor brief the channel audit already holds. Instagram only for now; other channels are added later as modules. Locks channel_decision_status in the audit without a channel quiz. Does not scrape. Writes 01-brand/{slug}-brand-strategy.md. Needs the channel audit, the intake goal, Brand DNA and the visual identity. Triggers: brand strategy, goal strategy, funnel stages, what is the goal, /brand-strategy. NOT for formats, hooks or calendar (/content-strategy) or ad accounts."
+description: "Turns the client's Instagram goal into the strategy content must follow. Reads the goal from the onboarding intake, sizes it realistically (TAM, SAM, SOM from a published count, labelled assumptions and the client's capacity), sets the funnel stages the audience must pass (awareness, consideration and trust, conversion) with the proof that someone moved on, records source-tagged Instagram rules, and packages the competitor brief the channel audit already holds. Instagram only for now; other channels are added later as modules. Locks channel_decision_status in the audit without a channel quiz. Does not scrape competitors. Writes 01-brand/{slug}-brand-strategy.md. Needs the channel audit, the intake goal, Brand DNA and the visual identity. Triggers: brand strategy, goal strategy, funnel stages, what is the goal, /brand-strategy. NOT for formats, hooks or calendar (/content-strategy) or ad accounts."
 ---
 
 # Brand Strategy 8.0 — Eligoo (goal + Instagram)
@@ -51,7 +51,7 @@ Read `references/goal-stage-map.md` Part B. The goal type is already in the inta
 
 # STEP 4: SIZE THE GOAL
 
-Follow `references/goal-stage-map.md` Part C exactly (intake inputs: `discovery_intake.target_market`, `discovery_intake.avg_order_value`, `discovery_intake.monthly_capacity`, `discovery_intake.current_clients_per_month`). Fill the TAM / SAM / SOM table with a source on every number, `not available` plus the exact thing the owner must supply where no file holds it, and the target-vs-SOM verdict (`inside`, `outside`, `cannot check`) with the two sanity flags where they apply. Never estimate a number from memory.
+Follow `references/goal-stage-map.md` Part C exactly (intake inputs: `discovery_intake.target_market`, `discovery_intake.avg_order_value`, `discovery_intake.monthly_capacity`, `discovery_intake.current_clients_per_month`). *(owner, 2027-01-01)* When no file holds a count of possible customers, run Part C's market lookup; the shares go in as labelled assumptions and **the run does not stop for approval**. Shares already marked `approved by the owner` are kept on a re-run. Fill the TAM / SAM / SOM table with a source on every number, `not available` plus the exact thing the owner must supply where no file holds it, and the target-vs-SOM verdict (`inside`, `outside`, `cannot check`) with the two sanity flags where they apply. Never estimate a number from memory; a labelled assumption is allowed only for the SAM shares.
 
 # STEP 5: THE STAGE PLAN
 
@@ -127,6 +127,8 @@ Write `01-brand/{slug}-brand-strategy.md`:
 | SAM | {the part this client can serve and reach} | {n or `not available`} | {...} |
 | SOM | {the part this client can realistically win in the goal window} | {n or `not available`} | {...} |
 
+**SAM steps:** {one line per filter: what is removed, the share or low-to-high range, its source or `assumption, not yet approved by the owner`, what is left}
+
 **Goal vs SOM:** {inside / outside / cannot check}: {one line why}
 **Flags:** {the sanity flags that apply, or `none`}
 **Owner must supply:** {the exact numbers that were `not available`, or `nothing`}
@@ -195,6 +197,7 @@ Say in chat, nothing more:
 > ✅ **Brand Strategy complete for {Brand Name}.**
 > *Saved to `01-brand/{slug}-brand-strategy.md`*
 > **What was built:** goal ({goal type}), market sizing ({n} of 3 levels sourced), stage plan (bottleneck: {stage}), Instagram rules ({n} sourced, {m} open).
+> **Market size guesses to check:** {each assumption in plain words with its range; say yes or give a better number, any time. Leave this line out when there are none.}
 > **Next step:** `/altron-agent` continues in map order.
 
 ---
@@ -205,9 +208,9 @@ Say in chat, nothing more:
 2. **Slug is auto-detected.** Never asked.
 3. **Instagram only.** Another channel is a HALT, not an improvisation. A new channel is added later as its own module.
 4. **The goal comes from the intake.** Never ask the client for the goal, a competitor handle, or business context.
-5. **No invented numbers.** Every number carries a file and key or `owner-confirmed`. Otherwise it is `not available`. Never estimate TAM, SAM, SOM, a rate or a benchmark from memory.
+5. **No invented numbers.** Every number carries a file and key or `owner-confirmed`. Otherwise it is `not available`. Two exceptions, both only in Market Sizing: a published count with its page address and date, and a SAM share labelled `assumption` with its approval status. Never estimate a count, SOM, a rate or a benchmark from memory.
 6. **No rule without a source.** Instagram rules are copied from `references/instagram-rules.md` with their status tag. Never present a `doc (paid)` or `inferred` rule as proven organic Instagram behaviour.
-7. **This skill does not scrape,** except the narrow Instagram gap-fill in Step 2.
+7. **This skill does not scrape,** except the narrow Instagram gap-fill in Step 2. The market lookup in Step 4 is a free web search, not a scrape.
 8. **Write ONE file:** `01-brand/{slug}-brand-strategy.md`. The only other change is the two lines in the audit (Step 1).
 9. **Strategy, not content.** No formats, hooks, post structure, posting frequency or calendar. The Stage Plan says what each stage must achieve, never how a post does it.
 10. **No agency pricing, packages, fees or contract terms.**

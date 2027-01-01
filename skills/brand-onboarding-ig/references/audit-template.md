@@ -27,7 +27,7 @@ Slides 4–5 (Revenue Opportunity, Three-Scenario ROI) are **not written** in Bo
 
 brand-dna reads these four groups: **Business Context** (brand name, location, industry, services, description) · **Client Snapshot** (capacity, avg sale, LTV, revenue gap) · **Channel Signal** · **Pre-filled Brand DNA Inputs** (persona, offer, differentiator, positioning hypotheses).
 
-Fields the Booster form does not collect (Monthly Capacity, Revenue Gap, Meta/Google/LinkedIn CPL, scrape raw signals, Organic Social Opportunity Score, SEO Lead Estimate, Email Viability) are written as `Not collected in Booster Phase 1` in prose — never as `0` and never estimated.
+Fields the Booster form does not collect (Revenue Gap, Meta/Google/LinkedIn CPL, scrape raw signals, Organic Social Opportunity Score, SEO Lead Estimate, Email Viability) are written as `Not collected in Booster Phase 1` in prose — never as `0` and never estimated.
 
 ## `## Downstream Data` — YAML keys (exact names, this order)
 
@@ -70,7 +70,7 @@ content_format:
 | `avg_sale` | INR | from form |
 | `ltv` | A → ×2.5 · B → ×1.5 · C → ×1.1 of avg_sale | same multipliers |
 | `current_clients_per_month` | count | from form |
-| `monthly_capacity` | count | `null` |
+| `monthly_capacity` | count | from form; `null` when the client is not sure (prose: `Not known by the client`) |
 | `revenue_gap_monthly` | INR | `null` |
 | `target_market_scope` / `target_country` / `target_country_iso` | from intake | from form (scope + main country + 2-letter ISO) |
 | `adjacent_signals` | list | `[]` unless the business input makes one obvious |

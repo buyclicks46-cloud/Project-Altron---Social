@@ -68,6 +68,7 @@ Wait. Read it (WebFetch for URLs; Read for files). Extract brand name, city, ser
 
 - **Customers** — "Where are your customers? My city / nearby area · my state / region · across my whole country · other countries (which, main one first)". Repeat business — "Do customers return or refer others? A Yes, regularly · B Sometimes · C Rarely". Model — "Monthly subscription or one-time sales?"
 
+- **Capacity** (added 2027-01-01) — "How many new customers can you take on in a month? A rough number is fine, or write 'not sure'."
 - **Brand voice** — "How should the brand sound? Pick all that fit: A Warm & Friendly · B Bold & Direct · C Expert & Credible · D Energetic & Motivating". Once at least one is picked, the form shows the style refinement for the **first two** picks, from `/brand-dna`'s Q4 table: A Playful warmth / Grounded warmth · B Blunt & unapologetic / Confident & premium · C Data-first / Plain-spoken authority · D Hype & high-energy / Inspirational (multi-select).
 - **Tagline** — "Do you already have a tagline? Leave blank if not."
 - **Voice for reels and stories** (added 2026-11-19) — "Whose voice should speak your reels? A Clone my own voice (I'll record about 1 minute) · B Suggest voices that fit my brand (from Sarvam and ElevenLabs)". Nothing preselected.
@@ -85,6 +86,7 @@ Wait. Read it (WebFetch for URLs; Read for files). Extract brand name, city, ser
 | 1 | Location (city, branches) | yes | `discovery_intake.location` |
 | 1b | Where customers are (local / regional / national / international + countries) | yes | `discovery_intake.target_market` |
 | 2 | Paying customers per month | yes | `current_clients_per_month` |
+| 2b | New customers they can take on per month | yes (a number or "not sure") | `discovery_intake.monthly_capacity` (null when "not sure"); read by `/brand-strategy` to size the goal |
 | 3 | Average order value (₹) | yes | `avg_order_value` |
 | 4 | Repeat business A / B / C | yes | `repeat_business` |
 | 5 | Subscription or one-time | yes | `is_subscription` |
@@ -101,9 +103,16 @@ Wait. Read it (WebFetch for URLs; Read for files). Extract brand name, city, ser
 | 15 | Customer research cost tick (about USD 1) | yes (tick or not) | `resonance.forum_budget_usd`: 1.0 or 0 |
 | 16 | Must customers see the real thing? Yes / No | yes | `discovery_intake.must_see_real_thing`: `yes` or `no`; `/brand-visual` uses it to pick the colour option |
 
-**Do not ask:** ad budget, gross margin, lead urgency, contact-list size, marketplace/free-tier flags, capacity. No paid channel is being planned, and asking implies money is in play.
+**Do not ask:** ad budget, gross margin, lead urgency, contact-list size, marketplace/free-tier flags. No paid channel is being planned, and asking implies money is in play.
 
 **Field 7 is read through `/sat-01`'s `capture_business_goal` intent** (`0 Pillars/sat-01/SKILL.md`, third worked example). One free-text question stays: no goal dropdown. From the client's own words extract `goal_type` (`more_customers | launch | new_market | big_accounts | brand | retention | other`), `target_metric` (`customers_per_month | leads_per_month | accounts_won | revenue_per_month | awareness`), `target_value`, `deadline_months`, and when stated a `goal_constraint` (e.g. a channel they distrust). If `goal_type`, `target_metric`, `target_value` or `deadline_months` is missing or unclear, or the text names two different goals, ask ONE follow-up (this is the hard stop below); never guess one. Record `goal_confidence` as `high | medium | low` (a label, never a number; no calibrated classifier exists, so this is the model's reading against the contract). Do not pick a track and do not set a budget: sat-01 forbids both.
+
+**Total or every month?** *(owner, 2027-01-01)* For the three `_per_month` metrics, a number with a deadline but no "a month" or "in total" ("30 enquiries within 3 months") is unclear: never assume. Ask, inside the same one follow-up: *"Is that {n} in total over the {m} months, or {n} every month?"* Skip it when the client's words already say which.
+- **Every month:** `target_value` = their number.
+- **In total:** `target_value` = total / `deadline_months` (30 over 3 months = 10; keep one decimal if it does not divide evenly), and write the exact total in `goal_detail` ("30 in total over 3 months"). `target_customers_per_month` follows `target_value` as usual.
+- **No way to ask:** write `target_value: null` and `target_customers_per_month: null`, keep the client's words in `primary_goal`, and say so in the hand-off.
+
+In the channel audit's goal line, always write "in total" or "a month" next to the number.
 
 **HARD STOP** until required fields (1–7, 9, 11, 12, 13, 15 and 16) are answered. Field 7 needs a number and a deadline: if either is missing, ask for it — never default to 0 or 3 months. If there is genuinely no way to ask (non-interactive run), write `target_customers_per_month: null` and omit `deadline_months`, and say so in the hand-off. Scope values are exactly `local | regional | national | international`; the goal example "enquiries/month" is just an example — for a shop it is orders, for a studio trials. Optional fields left blank stay **omitted** — never guessed. Downstream steps already ask or generate live when these are absent, so blank is safe.
 
@@ -171,7 +180,7 @@ Same top-level keys as the old all-channels intake file so every reader works un
   "business_input": { "input_type": "website_url | pdf | image | text", "raw_input": "{verbatim}" },
   "discovery_intake": {
     "location": "", "target_market": {"scope": "", "countries": []},
-    "current_clients_per_month": 0, "avg_order_value": 0,
+    "current_clients_per_month": 0, "monthly_capacity": null, "avg_order_value": 0,
     "repeat_business": "A | B | C", "is_subscription": true,
     "must_see_real_thing": "yes | no"
   },
@@ -179,7 +188,7 @@ Same top-level keys as the old all-channels intake file so every reader works un
     "primary_goal": "", "goal_detail": null,
     "goal_type": "more_customers | launch | new_market | big_accounts | brand | retention | other",
     "target_metric": "customers_per_month | leads_per_month | accounts_won | revenue_per_month | awareness",
-    "target_value": "<number from field 7>", "goal_confidence": "high | medium | low", "goal_constraint": null,
+    "target_value": "<number from field 7; a total is divided by deadline_months for the _per_month metrics>", "goal_confidence": "high | medium | low", "goal_constraint": null,
     "target_customers_per_month": "<target_value when target_metric is customers_per_month or leads_per_month, else null>",
     "deadline_months": "<months from field 7>", "blocker": null
   },
@@ -215,7 +224,7 @@ Same top-level keys as the old all-channels intake file so every reader works un
 Read `references/audit-template.md` first, then write the five headings it lists, with `## Brand DNA Handoff` and `## Downstream Data` using its exact labels and keys. Values per its Booster rules table. Key points that are easy to get wrong:
 
 - `primary_channel: Organic Social`, `lead_source: Community / Content`, `channel_decision_status: locked`, plus `source: brand-onboarding-ig`.
-- `ltv` = avg order value × (A 2.5 · B 1.5 · C 1.1). Capacity and revenue gap are `null` — write "Not collected in Booster Phase 1" in the prose, never `0`.
+- `ltv` = avg order value × (A 2.5 · B 1.5 · C 1.1). `monthly_capacity` = the intake's number; `null` when the client was not sure (prose: "Not known by the client"). Revenue gap is `null` — write "Not collected in Booster Phase 1" in the prose, never `0`.
 - `## Market Intelligence` holds only the Competitor Landscape (one block per competitor, template fields) and the Market Signal. No CPL table, no ROI table.
 - Competitor blocks carry `(unverified)` on every field not read.
 
